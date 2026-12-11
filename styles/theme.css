@@ -173,3 +173,18 @@ html, body {
     0 0 4px color-mix(in srgb, var(--glow) 70%, transparent),
     0 0 14px var(--glow);
 }
+
+/* links inside a project's media line and description */
+.project-desc-meta a,
+.project-desc a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  transition: color 0.2s ease, text-shadow 0.2s ease;
+}
+.project-desc-meta a:hover,
+.project-desc a:hover {
+  color: var(--page-fg);
+  text-shadow: 0 0 8px var(--glow);
+}
