@@ -516,9 +516,9 @@
     if (outer) {
       // room below for the badge and the cabinet chin, above for the visor
       var cs = chromeSizes();
-      outer.style.paddingBottom = (btnH * 0.62 + cs.p + cs.rim + 3 * vmin + 24) + "px";
+      outer.style.paddingBottom = (btnH * 0.62 + cs.p + cs.rim + 2 * vmin + 12) + "px";
       var mpT = mobilePlates();
-      outer.style.paddingTop = (3 * vmin + 28 + Math.max(cs.p, mpT ? mpT.top : 0) + cs.crestH + cs.rim) + "px";
+      outer.style.paddingTop = (2 * vmin + 28 + Math.max(cs.p, mpT ? mpT.top : 0) + cs.crestH + cs.rim) + "px";
       // and at the sides for the frame and its bulging flanks
       var side = Math.max(4 * vmin, cs.p + cs.rim + 6) + "px";
       outer.style.paddingLeft = side;
@@ -614,11 +614,11 @@
   function mobilePlates() {
     if (REEL_COUNT !== 1) return null;
     var cs = chromeSizes();
-    var ph = Math.max(20, Math.min(btnH * 0.24, 28)), pw = ph * 3.7;
+    var ph = Math.max(22, Math.min(btnH * 0.28, 32)), pw = ph * 4.3;
     var dpad = Math.max(3, cs.bezel * 0.35) + (cs.bezel + 2.5) / 2;
     var bw = cs.bezel + 2.5, g = Math.max(7, cs.bezel * 0.8);
     var b = ph / 2 + dpad, a = pw / 2 + dpad;
-    return { ph: ph, pw: pw, a: a, b: b, xs: [0.27, 0.73],
+    return { ph: ph, pw: pw, a: a, b: b, xs: [0.26, 0.74],
              top: b + bw / 2 + g + (cs.rim + 2.5) / 2 };
   }
 
@@ -685,6 +685,12 @@
 
   // the two displays (total spins / seen), set into the side reels' frames
   var platesEls = [document.getElementById("plateSpins"), document.getElementById("plateSeen")];
+  // the display's coloured area reaches right up to the chrome frame's inner
+  // edge (like the badge): frame half-size (a, b) minus half the frame line
+  function placePlateInFrame(el, show, x, y, a, b) {
+    var bw = chromeSizes().bezel + 2.5;
+    placePlate(el, show, x, y, 2 * (a - bw / 2) + 1, 2 * (b - bw / 2) + 1);
+  }
   function placePlate(el, show, x, y, w, h) {
     if (!el) return;
     el.classList.toggle("hidden", !show);
@@ -692,12 +698,39 @@
     el.style.top = y + "px";
     el.style.width = w + "px";
     el.style.setProperty("--plate-h", h + "px");
+    fitPlate(el);
+  }
+  // the lettering stays inside the coloured display: measured at full size,
+  // then scaled down if it would run into the rounded ends
+  function fitPlate(el) {
+    if (!el || el.classList.contains("hidden")) return;
+    var inner = el.firstElementChild;
+    if (!inner) return;
+    el.style.setProperty("--plate-fit", "1");
+    var h = el.offsetHeight, avail = el.offsetWidth - h * 0.6;
+    var fs = parseFloat(getComputedStyle(inner).fontSize) || 0;
+    var need = fs * 0.3;   // the gap between label and value
+    for (var i = 0; i < inner.children.length; i++) need += inner.children[i].offsetWidth;
+    // italic lettering leans out past its box a little
+    need *= 1.06;
+    if (need > avail && need > 0) el.style.setProperty("--plate-fit", (avail / need).toFixed(3));
   }
 
 
   function drawCabinet(cs) {
     while (cabinetGroup.firstChild) cabinetGroup.removeChild(cabinetGroup.firstChild);
     var W = machine.clientWidth, H = machine.clientHeight;
+    // safari clips what lies outside an svg's own box when the svg has a
+    // css filter (the cabinet's shadow) - so the cabinet svg is made larger
+    // than the reels by a margin on every side, and its drawing shifted back
+    var M = 240;
+    cabinetSvg.style.left = -M + "px";
+    cabinetSvg.style.top = -M + "px";
+    cabinetSvg.style.right = "auto";
+    cabinetSvg.style.bottom = "auto";
+    cabinetSvg.style.width = (W + 2 * M) + "px";
+    cabinetSvg.style.height = (H + 2 * M) + "px";
+    cabinetGroup.setAttribute("transform", "translate(" + M + "," + M + ")");
     var p = cs.p, rim = cs.rim, bezel = cs.bezel;
     var R = p + 14;                                           // corner radius
     var mpC = mobilePlates();
@@ -735,14 +768,14 @@
     var show = plateGeom.show;
     var pxL = show ? reels[0].windowEl.offsetLeft + reels[0].windowEl.offsetWidth / 2 : 0;
     var pxR = show ? reels[2].windowEl.offsetLeft + reels[2].windowEl.offsetWidth / 2 : 0;
-    placePlate(platesEls[0], show, pxL, H, plateGeom.w, plateGeom.h);
-    placePlate(platesEls[1], show, pxR, H, plateGeom.w, plateGeom.h);
+    placePlateInFrame(platesEls[0], show, pxL, H, plateGeom.a, plateGeom.b);
+    placePlateInFrame(platesEls[1], show, pxR, H, plateGeom.a, plateGeom.b);
     // phone held upright: displays on the reel's top edge, left and right
     var mp = mobilePlates();
     if (mp) {
       var rw = reels[0].windowEl, rx0 = rw.offsetLeft, ry0 = rw.offsetTop, rww = rw.offsetWidth;
-      placePlate(platesEls[0], true, rx0 + rww * mp.xs[0], ry0, mp.pw, mp.ph);
-      placePlate(platesEls[1], true, rx0 + rww * mp.xs[1], ry0, mp.pw, mp.ph);
+      placePlateInFrame(platesEls[0], true, rx0 + rww * mp.xs[0], ry0, mp.a, mp.b);
+      placePlateInFrame(platesEls[1], true, rx0 + rww * mp.xs[1], ry0, mp.a, mp.b);
     }
     mergedSlats = null;
     if (show) {
@@ -772,11 +805,13 @@
       (headerEl ? headerEl.getBoundingClientRect().height : 0) + "px");
     sizeButton();
     // on tall/narrow (portrait) screens the windows would stretch to show
-    // half the drum - cap them so roughly one face + two half-faces show.
+    // half the drum - cap them (a phone's single reel may be taller, so the
+    // machine fills the screen)
     machine.style.maxHeight = "";
     var faceW = reels[0].windowEl.clientWidth;
-    if (reels[0].windowEl.clientHeight > faceW * 2.6) {
-      machine.style.maxHeight = (faceW * 2.6) + "px";
+    var cap = REEL_COUNT === 1 ? 3.6 : 2.6;
+    if (reels[0].windowEl.clientHeight > faceW * cap) {
+      machine.style.maxHeight = (faceW * cap) + "px";
     }
     var windowH = reels[0].windowEl.clientHeight;
     faceH = Math.min(faceW, windowH / 2.1);
@@ -1158,6 +1193,8 @@
   function renderStats() {
     setText(plateSpins, String(stats.spins));
     setText(plateSeen, stats.seen.length + "/" + TOTAL_IMAGES);
+    fitPlate(document.getElementById("plateSpins"));
+    fitPlate(document.getElementById("plateSeen"));
   }
   // called from the spin loop: one tile past the middle, and frame time
   var lastRender = 0;

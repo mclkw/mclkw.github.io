@@ -476,10 +476,10 @@
     padding: 0 0.35em;
     border-radius: 999px;
     box-sizing: border-box;
-    /* large lettering for the display size; it may run slightly into the
-       chrome frame around it */
-    overflow: visible;
-    font-size: calc(var(--plate-h, 48px) * 0.56);
+    /* large lettering for the display size, kept inside the coloured area
+       (scaled down by --plate-fit when it would not fit) */
+    overflow: hidden;
+    font-size: calc(var(--plate-h, 48px) * 0.5 * var(--plate-fit, 1));
     background:
       radial-gradient(ellipse at 50% 18%, color-mix(in srgb, var(--glow) 60%, #ffffff) 0%, transparent 55%),
       linear-gradient(180deg, color-mix(in srgb, var(--glow) 88%, #ffffff), var(--glow) 45%, color-mix(in srgb, var(--glow) 62%, #000000));
@@ -497,7 +497,7 @@
     line-height: 1;
     /* chrome lettering, like the badge: bright/dark bands clipped to the
        letters, with a dark edge and a small cast shadow */
-    background: linear-gradient(180deg, #ffffff 0%, #ffffff 34%, #9b9ea6 52%, #ffffff 64%, #dfe1e5 100%);
+    background: linear-gradient(180deg, #ffffff 0%, #ffffff 46%, #c9ccd2 56%, #ffffff 66%, #eef0f2 100%);
     -webkit-background-clip: text;
             background-clip: text;
     color: transparent;
@@ -506,12 +506,12 @@
   }
   .plate-label {
     font-weight: 900;
-    font-size: 0.66em;
-    letter-spacing: 0.01em;
+    font-size: 0.86em;
+    letter-spacing: 0.02em;
   }
   .plate-value {
     font-weight: 900;
-    font-size: 1.08em;
+    font-size: 1.12em;
     letter-spacing: 0;
   }
 
@@ -624,7 +624,7 @@
     <!-- chrome display plates in the cabinet, either side of the badge
          (positioned and sized by slots.js) -->
     <div class="plate" id="plateSpins" role="status" aria-label="total spins">
-      <div class="plate-inner"><span class="plate-label">total spins</span><span class="plate-value" id="plateSpinsValue">0</span></div>
+      <div class="plate-inner"><span class="plate-label">spins</span><span class="plate-value" id="plateSpinsValue">0</span></div>
     </div>
     <div class="plate" id="plateSeen" role="status" aria-label="images seen">
       <div class="plate-inner"><span class="plate-label">seen</span><span class="plate-value" id="plateSeenValue">0/0</span></div>
