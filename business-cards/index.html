@@ -149,8 +149,17 @@
   /* each picture keeps its own transparency - a png with an alpha
      cutout shows the plain page behind it through those parts,
      rather than being masked behind a solid card. */
+  /* a faint placeholder tone shows where an image is still loading */
+  .carousel-item {
+    background: color-mix(in srgb, var(--page-fg) 5%, transparent);
+  }
   .carousel-item img {
     display: block;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  .carousel-item img.loaded {
+    opacity: 1;
   }
 
   /* the bottom section - work description (left) and the baked work
@@ -633,6 +642,11 @@
     // edge to edge with no gap between them.
     var IMAGE_DIR = "/images/business-cards/";
     var IMAGES_RAW = ["cards_01.jpg", "cards_02.jpg", "cards_03.jpg", "cards_04.jpg", "cards_05.jpg", "cards_06.jpg", "cards_07.jpg", "cards_08.jpg", "cards_09.png", "cards_10.jpg", "cards_11.jpg", "cards_12.jpg", "cards_13.jpg", "cards_14.jpg"];
+    // smaller web copies (webp, max 1800px) in IMAGE_DIR + "web/", with
+    // each one's pixel size - knowing every image's proportions up front
+    // lets the strip be laid out at once, with no jumping as images arrive.
+    // regenerate these (and this list) if a project's images change.
+    var IMAGE_WEB = {"cards_01.jpg":{"f":"cards_01.webp","w":1600,"h":1066},"cards_02.jpg":{"f":"cards_02.webp","w":1066,"h":1600},"cards_03.jpg":{"f":"cards_03.webp","w":1600,"h":1066},"cards_04.jpg":{"f":"cards_04.webp","w":1233,"h":1600},"cards_05.jpg":{"f":"cards_05.webp","w":1600,"h":1066},"cards_06.jpg":{"f":"cards_06.webp","w":1200,"h":1600},"cards_07.jpg":{"f":"cards_07.webp","w":1066,"h":1600},"cards_08.jpg":{"f":"cards_08.webp","w":1066,"h":1600},"cards_09.png":{"f":"cards_09.webp","w":851,"h":592},"cards_10.jpg":{"f":"cards_10.webp","w":1066,"h":1600},"cards_11.jpg":{"f":"cards_11.webp","w":1600,"h":1066},"cards_12.jpg":{"f":"cards_12.webp","w":1066,"h":1600},"cards_13.jpg":{"f":"cards_13.webp","w":1200,"h":1600},"cards_14.jpg":{"f":"cards_14.webp","w":1200,"h":1600}};
 
     // images whose name (ignoring its extension) ends in a run of digits
     // sort first, ordered by that number - so "xxx_01.png" comes before
@@ -751,7 +765,18 @@
           var item = document.createElement("div");
           item.className = "carousel-item";
           var img = document.createElement("img");
-          img.src = IMAGE_DIR + name;
+          var web = IMAGE_WEB[name];
+          if (web) {
+            img.width = web.w;
+            img.height = web.h;
+            img.src = IMAGE_DIR + "web/" + web.f;
+          } else {
+            img.src = IMAGE_DIR + name;
+          }
+          img.decoding = "async";
+          if (r === 0 && index < 2) img.setAttribute("fetchpriority", "high");
+          img.addEventListener("load", function () { img.classList.add("loaded"); });
+          if (img.complete && img.naturalWidth) img.classList.add("loaded");
           img.alt = PROJECT_NAME + ", image " + (index + 1);
           img.addEventListener("load", queueRemeasure);
           item.appendChild(img);
@@ -761,23 +786,12 @@
       }
     }
 
-    function preloadImage(src) {
-      return new Promise(function (resolve) {
-        var probe = new Image();
-        probe.onload = resolve;
-        probe.onerror = resolve; // don't let one bad file block the rest
-        probe.src = src;
-      });
-    }
 
-    // every image is fully decoded before anything is added to the page -
-    // building the strip incrementally instead let each image's now-known
-    // aspect ratio reflow everything after it as it arrived over the
-    // network, which on a slow/cold connection showed up as a chaotic
-    // flicker of images resizing and jumping into place one at a time. a
-    // cached reload has no such delay, which is why the same page looked
-    // fine there.
-    Promise.all(IMAGES.map(function (name) { return preloadImage(IMAGE_DIR + name); })).then(function () {
+    // the strip is built right away: every image's proportions are known
+    // in advance (IMAGE_WEB), so nothing reflows as images arrive - each
+    // one just fades in on its own as soon as it has loaded, instead of
+    // the whole slideshow waiting for the slowest image.
+    Promise.resolve().then(function () {
       buildItems();
       measure();
       track.classList.add("ready");

@@ -216,20 +216,33 @@
     grid-template-columns: 6.6em auto;
     margin: 0 0 0.7em;
   }
-  /* same oval tags as the index page's labels, just in black and white */
+  /* operator-style date tags, like the index page's labels and the front
+     page's reel tags: grey monospace, led by a small square in the glow
+     colour */
   .about-education .edu-date {
     grid-column: 1;
     grid-row: 1 / span 2;
     justify-self: start;
     align-self: start;
-    display: inline-block;
-    padding: 0.2em 0.65em;
-    border-radius: 999px;
-    background: var(--page-fg);
-    color: var(--bg);
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    font-size: 0.8em;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    padding-top: 0.15em;
+    color: var(--menu-fg);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    font-size: 0.82em;
+    white-space: nowrap;
+  }
+  .about-education .edu-date::before {
+    content: "";
+    flex: 0 0 auto;
+    width: 0.62em;
+    height: 0.62em;
+    border-radius: 1px;
+    background: var(--glow);
+    box-shadow: 0 0 6px var(--glow);
   }
   .about-education .edu-school {
     grid-column: 2;
