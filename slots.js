@@ -506,15 +506,17 @@
     });
     return id;
   }
-  // the blob's body (above the ring), top to bottom: the bright rim, a
-  // sharp highlight, mid chrome where the name is stamped, a dark
+  // the blob's body (above the ring), top to bottom: the rim, a sharp
+  // highlight, calm light chrome where the name is stamped, a thin dark
   // reflection band, and light again where it meets the ring's lit top
   function blobBodyGradient(id, y, th) {
     var old = document.getElementById(id);
     if (old) old.remove();
     var gr = svgEl("linearGradient", { id: id, gradientUnits: "userSpaceOnUse", x1: 0, y1: y - th, x2: 0, y2: y }, defs);
-    [[0, "#d9dbe0"], [0.1, "#ffffff"], [0.24, "#e9ebee"], [0.42, "#a4a7ae"], [0.6, "#8a8d94"],
-     [0.74, "#4a4d54"], [0.84, "#2a2c31"], [0.94, "#bfc2c8"], [1, "#eef0f2"]].forEach(function (st) {
+    // the middle, where the name is stamped, is an even light metal so the
+    // dark lettering reads clearly; the shine stays at the rim and the edge
+    [[0, "#9a9da4"], [0.07, "#ffffff"], [0.16, "#eceef1"], [0.26, "#dcdfe3"], [0.74, "#d2d5da"],
+     [0.86, "#a3a6ad"], [0.93, "#55585f"], [1, "#e6e8eb"]].forEach(function (st) {
       svgEl("stop", { offset: st[0], "stop-color": st[1] }, gr);
     });
     return id;
