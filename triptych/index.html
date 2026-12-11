@@ -217,30 +217,20 @@
     font-weight: 900;
     font-size: inherit;
   }
-  /* --- media line: the material/venue/date line above the text, in the
-     same monospace as the front page's reel labels, led by a small flag
-     in the glow colour */
+  /* --- media line: the material/venue/date line above the text, as a
+     data-like path like the index page's tags: the parts in the text
+     colour, separated by grey slashes */
   .project-desc-meta {
-    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-family: Arial, Helvetica, sans-serif;
     font-size: 0.86em;
     letter-spacing: 0.02em;
     line-height: 1.45;
-    color: color-mix(in srgb, var(--page-fg) 72%, transparent);
+    color: var(--page-fg);
     margin: 0;
-    /* wrapped lines line up after the flag */
-    padding-left: 1.15em;
-    text-indent: -1.15em;
   }
-  .project-desc-meta::before {
-    content: "";
-    display: inline-block;
-    width: 0.55em;
-    height: 0.55em;
-    margin-right: 0.6em;
-    border-radius: 1px;
-    vertical-align: 0.08em;
-    background: var(--glow);
-    box-shadow: 0 0 6px var(--glow);
+  .project-desc-meta .sep {
+    color: var(--menu-fg);
+    margin: 0 0.08em;
   }
   /* folded: the last lines fade out instead of being cut through */
   .project-desc-inner.folded {
@@ -298,7 +288,7 @@
     padding: 0;
     border: none;
     background: none;
-    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-family: Arial, Helvetica, sans-serif;
     font-size: 0.86em;
     letter-spacing: 0.02em;
     color: color-mix(in srgb, var(--page-fg) 72%, transparent);
@@ -313,7 +303,6 @@
   }
   .project-desc-toggle:hover {
     color: var(--page-fg);
-    text-shadow: 0 0 8px var(--glow);
   }
   .project-title {
     flex: 0 1 auto;
@@ -433,7 +422,7 @@
 <div class="project-bottom" id="projectBottom">
   <div class="project-head">
     <div class="project-title">triptych</div>
-    <p class="project-desc-meta">mixed media installation · with Marlene Lethmayer · shown in <a href="/giving-up-the-ghost/">giving up the ghost</a>, Leftbank Gallery · 2026</p>
+    <p class="project-desc-meta"><span class="sep">/</span>mixed media installation<span class="sep">/</span>with Marlene Lethmayer<span class="sep">/</span>shown in <a href="/giving-up-the-ghost/">giving up the ghost</a>, Leftbank Gallery<span class="sep">/</span>2026</p>
   </div>
   <div class="project-desc" id="projectDesc">
     <div class="project-desc-scroll-wrap" id="projectDescScrollWrap">

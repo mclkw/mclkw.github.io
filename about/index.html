@@ -216,33 +216,20 @@
     grid-template-columns: 6.6em auto;
     margin: 0 0 0.7em;
   }
-  /* operator-style date tags, like the index page's labels and the front
-     page's reel tags: grey monospace, led by a small square in the glow
-     colour */
+  /* the dates: grey arial, figures lined up in their column */
   .about-education .edu-date {
     grid-column: 1;
     grid-row: 1 / span 2;
     justify-self: start;
     align-self: start;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5em;
-    padding-top: 0.15em;
+    padding-top: 0.12em;
     color: var(--menu-fg);
-    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-family: Arial, Helvetica, sans-serif;
     font-weight: 400;
-    letter-spacing: 0.02em;
-    font-size: 0.82em;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+    font-size: 0.8em;
     white-space: nowrap;
-  }
-  .about-education .edu-date::before {
-    content: "";
-    flex: 0 0 auto;
-    width: 0.62em;
-    height: 0.62em;
-    border-radius: 1px;
-    background: var(--glow);
-    box-shadow: 0 0 6px var(--glow);
   }
   .about-education .edu-school {
     grid-column: 2;
@@ -350,7 +337,7 @@
   }
 </style>
 </head>
-<body data-page="about" data-corner="top-left">
+<body class="td-grid" data-page="about" data-corner="top-left">
 <img id="cornerlogo" src="/images/logogruen.webp" alt="back to home">
 
 <header class="site-header">

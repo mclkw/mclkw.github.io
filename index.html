@@ -99,13 +99,15 @@
     --dim: rgba(255,255,255,0.5);
     --mid: rgba(255,255,255,0.75);
     --bar-bg: rgba(10,10,12,0.75);
-    --grid-major: rgba(255,255,255,0.045);
-    --grid-minor: rgba(255,255,255,0.018);
     /* text tags inside the reels */
     --tag-dim: rgba(255,255,255,0.4);
     --tag: rgba(255,255,255,0.55);
     --tag-strong: rgba(255,255,255,0.85);
     --tag-shadow: rgba(0,0,0,0.9);
+    /* the chrome cabinet's body + the dark edge along its chrome lines */
+    --cabinet-top: #202026;
+    --cabinet-bottom: #0e0e11;
+    --chrome-edge: #050506;
   }
   :root[data-theme="light"] {
     --reel-bg: #f4f4f6;
@@ -115,12 +117,13 @@
     --dim: rgba(0,0,0,0.5);
     --mid: rgba(0,0,0,0.72);
     --bar-bg: rgba(230,230,233,0.8);
-    --grid-major: rgba(0,0,0,0.06);
-    --grid-minor: rgba(0,0,0,0.025);
     --tag-dim: rgba(0,0,0,0.4);
     --tag: rgba(0,0,0,0.55);
     --tag-strong: rgba(0,0,0,0.85);
     --tag-shadow: rgba(255,255,255,0.9);
+    --cabinet-top: #cfd0d5;
+    --cabinet-bottom: #a9abb2;
+    --chrome-edge: #45474d;
   }
   html, body {
     height: 100%;
@@ -172,8 +175,7 @@
     background-position: -1px -1px;
     pointer-events: none;
   }
-  .ws-bar,
-  .ws-foot {
+  .ws-bar {
     position: absolute;
     left: 0;
     right: 0;
@@ -183,9 +185,8 @@
     justify-content: space-between;
     gap: 2em;
     padding: 0 10px;
-    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 11px;
-    letter-spacing: 0.02em;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
     color: var(--dim);
     background: var(--bar-bg);
     white-space: nowrap;
@@ -194,30 +195,20 @@
     top: 0;
     border-bottom: 1px solid var(--line);
   }
-  .ws-foot {
-    bottom: 0;
-    justify-content: flex-start;
-    border-top: 1px solid var(--line);
-  }
   .ws-path {
     display: inline-flex;
     align-items: center;
     gap: 7px;
     color: var(--mid);
   }
-  /* small operator-style flag in the current glow colour */
+  /* small grey dot in front of the workspace and reel labels */
   .ws-flag,
   .reel-tag i {
     display: inline-block;
-    width: 7px;
-    height: 7px;
-    border-radius: 1px;
-    background: var(--glow);
-    box-shadow: 0 0 6px var(--glow);
-    transition: background 0.35s ease, box-shadow 0.35s ease;
-  }
-  .machine.is-busy .ws-flag {
-    background: var(--fg);
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--menu-fg);
   }
   /* reel name + landed project, top-left inside each reel */
   .reel-tag {
@@ -228,9 +219,8 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 10.5px;
-    letter-spacing: 0.02em;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11.5px;
     color: var(--tag);
     pointer-events: none;
     white-space: nowrap;
@@ -244,23 +234,9 @@
     font-style: normal;
     color: var(--tag-dim);
   }
-  /* a readout lights up softly for a moment when it changes meaningfully
-     (a new image seen) */
-  .ws-bar .hot,
-  .ws-foot .hot {
-    color: var(--fg);
-    text-shadow: 0 0 6px var(--glow), 0 0 14px var(--glow);
-  }
-  .ws-bar span,
-  .ws-foot span {
-    transition: color 0.6s ease, text-shadow 0.6s ease;
-  }
-  /* phones: the footer drops the per-spin timer to fit; on a phone held
-     upright there is just one wide reel, so its tag keeps the project
-     name - only three narrow reels (phone turned sideways) drop it */
-  @media (max-width: 640px) {
-    .ws-foot span:nth-child(3) { display: none; }
-  }
+  /* on a phone held upright there is just one wide reel, so its tag
+     keeps the project name - only three narrow reels (phone turned
+     sideways) drop it */
   @media (max-height: 500px) and (orientation: landscape) {
     .reel-tag b,
     .reel-tag em { display: none; }
@@ -277,7 +253,7 @@
   }
   /* each window's shape (rounded rect, with a curved notch around the
      button on the middle one) is a clip-path set from slots.js; the
-     glowing outline is drawn to match in the .outlines svg on top. */
+     chrome bezel is drawn to match in the .outlines svg on top. */
   .reel-window {
     position: relative;
     flex: 1 1 0;
@@ -378,10 +354,6 @@
     from { filter: brightness(1); }
     to { filter: brightness(1.12); }
   }
-  .slots.win-flash .outlines,
-  .slots.reveal-flash .outlines {
-    animation: outline-pulse 0.45s ease-in-out 4 alternate;
-  }
   /* after the reveal, the middle row keeps a slower, softer version of
      the glow going until the reels are spun again */
   .slots.win-idle .face.front img {
@@ -403,41 +375,128 @@
       filter: drop-shadow(0 0 12px #ffffff) drop-shadow(0 0 18px var(--glow));
     }
     .reveal.glowing,
-    .slots.reveal-flash .reveal img,
-    .slots.win-flash .outlines,
-    .slots.reveal-flash .outlines,
-    .slots.is-spinning .outlines {
+    .slots.reveal-flash .reveal img {
       animation: none;
     }
   }
 
-  .outlines {
+  /* --- chrome: the reel bezels (.outlines, on top of the reel edges)
+     and the cabinet behind them (body, rim, visor, chin, grille) are
+     drawn by slots.js; these give them their polished-metal look. each
+     chrome line is three strokes: a dark edge, the chrome band, and a
+     thin highlight down its middle. */
+  .outlines,
+  .cabinet {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     overflow: visible;
     pointer-events: none;
+  }
+  .outlines {
     z-index: 3;
-    filter:
-      drop-shadow(0 0 4px var(--glow))
-      drop-shadow(0 0 14px color-mix(in srgb, var(--glow) 55%, transparent));
   }
-  .outlines path {
+  .cabinet {
+    z-index: 0;
+    filter: drop-shadow(0 10px 18px rgba(0,0,0,0.45));
+  }
+  .cabinet-body {
+    fill: url(#cabinetBody);
+  }
+  .chrome-edge,
+  .chrome-band,
+  .chrome-light,
+  .chrome-valley,
+  .chrome-mid,
+  .chrome-shine {
     fill: none;
-    stroke: var(--glow);
-    stroke-width: 2;
-    transition: stroke 0.35s ease;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
-  .slots.is-spinning .outlines {
-    animation: outline-pulse 0.5s ease-in-out infinite alternate;
+  .chrome-edge {
+    stroke: var(--chrome-edge);
   }
-  @keyframes outline-pulse {
-    to {
-      filter:
-        drop-shadow(0 0 7px var(--glow))
-        drop-shadow(0 0 26px color-mix(in srgb, var(--glow) 80%, transparent));
-    }
+  .chrome-band {
+    stroke: url(#chromeGrad);
+  }
+  /* the rings across the tube, like the badge's chrome ring */
+  .chrome-light {
+    stroke: #eceef1;
+    opacity: 0.85;
+  }
+  .chrome-valley {
+    stroke: #3a3c42;
+  }
+  .chrome-mid {
+    stroke: #9a9da4;
+  }
+  .chrome-shine {
+    stroke: #ffffff;
+  }
+
+  /* --- chrome display plates (total spins / seen), set into the cabinet
+     either side of the badge and made like it: a polished chrome rim, an
+     inset in the current logo colour, and chrome lettering in arial
+     black italic. size comes from slots.js (--plate-h). */
+  /* no chrome rim of its own: the grille slats curve around each display,
+     so it sits set into them (slots.js sizes and places it) */
+  .plate {
+    position: absolute;
+    z-index: 4;
+    transform: translate(-50%, -50%);
+    height: var(--plate-h, 48px);
+    box-sizing: border-box;
+    border-radius: 999px;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .plate.hidden {
+    display: none;
+  }
+  .plate-inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45em;
+    padding: 0 0.7em;
+    border-radius: 999px;
+    box-sizing: border-box;
+    font-size: calc(var(--plate-h, 48px) * 0.46);
+    background:
+      radial-gradient(ellipse at 50% 18%, color-mix(in srgb, var(--glow) 60%, #ffffff) 0%, transparent 55%),
+      linear-gradient(180deg, color-mix(in srgb, var(--glow) 88%, #ffffff), var(--glow) 45%, color-mix(in srgb, var(--glow) 62%, #000000));
+    box-shadow:
+      0 0 0 1.5px rgba(0,0,0,0.75),
+      inset 0 2px 5px rgba(0,0,0,0.55),
+      inset 0 -1px 2px rgba(255,255,255,0.35);
+    transition: background 0.35s ease;
+  }
+  .plate-label,
+  .plate-value {
+    font-family: "Arial Black", Arial, sans-serif;
+    font-style: italic;
+    text-transform: uppercase;
+    line-height: 1;
+    /* chrome lettering, like the badge: bright/dark bands clipped to the
+       letters, with a dark edge and a small cast shadow */
+    background: linear-gradient(180deg, #ffffff 0%, #ffffff 34%, #9b9ea6 52%, #ffffff 64%, #dfe1e5 100%);
+    -webkit-background-clip: text;
+            background-clip: text;
+    color: transparent;
+    -webkit-text-stroke: 0.9px rgba(12,12,16,0.85);
+    filter: drop-shadow(0 1px 0 rgba(0,0,0,0.75)) drop-shadow(0 2px 3px rgba(0,0,0,0.5));
+  }
+  .plate-label {
+    font-weight: 900;
+    font-size: 0.6em;
+    letter-spacing: 0.04em;
+  }
+  .plate-value {
+    font-weight: 900;
+    font-size: 1.05em;
+    letter-spacing: 0.01em;
   }
 
   /* --- result reveal: after the win glow, a project image slowly grows
@@ -500,7 +559,8 @@
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     transform: translate(-50%, -50%);
-    filter: drop-shadow(0 0 12px color-mix(in srgb, var(--glow) 70%, transparent));
+    /* sits on the grille like a physical emblem: a real shadow, no halo */
+    filter: drop-shadow(0 6px 8px rgba(0,0,0,0.55)) drop-shadow(0 1px 1px rgba(0,0,0,0.5));
     transition: transform 0.25s cubic-bezier(.22,1,.36,1), filter 0.35s ease;
   }
   .slot-button img {
@@ -520,7 +580,7 @@
   }
   .slot-button:hover {
     transform: translate(-50%, -50%) scale(1.04);
-    filter: drop-shadow(0 0 20px var(--glow));
+    filter: brightness(1.06) drop-shadow(0 9px 12px rgba(0,0,0,0.55)) drop-shadow(0 1px 1px rgba(0,0,0,0.5));
   }
   .slot-button:active {
     transform: translate(-50%, -50%) scale(0.95);
@@ -541,17 +601,18 @@
   <div class="workspace" aria-hidden="true">
     <div class="ws-bar">
       <span class="ws-path"><i class="ws-flag"></i>/lkw/slots1</span>
-      <span id="wsDistance">distance 0 tiles</span>
-    </div>
-    <div class="ws-foot">
-      <span id="wsSpins">spins 0</span>
-      <span id="wsSeen">seen 0/0</span>
-      <span id="wsSpin">spin 00:00.0</span>
-      <span id="wsTime">total 00:00.0</span>
     </div>
   </div>
   <div class="slots" id="slots">
     <svg class="outlines" id="outlines" aria-hidden="true"></svg>
+    <!-- chrome display plates in the cabinet, either side of the badge
+         (positioned and sized by slots.js) -->
+    <div class="plate" id="plateSpins" role="status" aria-label="total spins">
+      <div class="plate-inner"><span class="plate-label">total spins</span><span class="plate-value" id="plateSpinsValue">0</span></div>
+    </div>
+    <div class="plate" id="plateSeen" role="status" aria-label="images seen">
+      <div class="plate-inner"><span class="plate-label">seen</span><span class="plate-value" id="plateSeenValue">0/0</span></div>
+    </div>
     <button type="button" class="slot-button" id="slotButton" aria-pressed="false" aria-label="start">
       <img src="/images/logolila.webp" alt="" class="visible">
       <img src="/images/logoorange.webp" alt="">

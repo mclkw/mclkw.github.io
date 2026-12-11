@@ -20,6 +20,11 @@
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --vignette: radial-gradient(ellipse at 50% 40%, #17171b 0%, #0b0b0d 60%, #050506 100%);
   --texture: var(--grain), var(--vignette);
+  /* the fine working grid (front page workspace, index + about backgrounds) */
+  --grid-major: rgba(255,255,255,0.045);
+  --grid-minor: rgba(255,255,255,0.018);
+  /* horizontal chrome: bright and dark reflections along a thin rule */
+  --chrome-line: linear-gradient(90deg, #5c5e65 0%, #f4f4f6 12%, #8e9198 26%, #ffffff 41%, #4a4c52 55%, #d7d9de 70%, #7d8087 84%, #f2f2f4 100%);
 }
 :root[data-theme="light"] {
   --bg: #e6e6e9;
@@ -33,16 +38,38 @@
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --vignette: radial-gradient(ellipse at 50% 40%, #f3f3f5 0%, #e6e6e9 60%, #d6d6db 100%);
   --texture: var(--grain), var(--vignette);
+  --grid-major: rgba(0,0,0,0.06);
+  --grid-minor: rgba(0,0,0,0.025);
 }
 html, body {
   background: var(--bg);
   background-image: var(--texture);
   background-attachment: fixed;
+  /* one typeface everywhere: arial (and arial black for emphasis) */
+  font-family: Arial, Helvetica, sans-serif;
   color: var(--page-fg);
 }
 
-/* neon header: glowing bottom line; menu text and icons plain grey,
-   lighting up with a glow in the current colour only on hover. the
+/* pages with the touchdesigner-like working grid behind their content
+   (index, about): the grid lines on top of the grain texture. .td-surface
+   is for elements that cover the page background and should carry the
+   same grid (e.g. the index page's description panel) */
+body.td-grid,
+.td-surface {
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px),
+    var(--texture);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px, auto, auto;
+  background-position: -1px -1px, -1px -1px, -1px -1px, -1px -1px, 0 0, 0 0;
+  background-attachment: fixed;
+}
+
+/* header: chrome bottom line; menu text and icons plain grey, turning
+   to the full text colour on hover. the
    current page's link stays bold (site-header.css) in the full text
    colour. !important: menu.js sets an inline colour on the active and
    clicked links */
@@ -50,22 +77,22 @@ html, body {
   background: var(--bg);
   background-image: var(--texture);
   background-attachment: fixed;
-  border-bottom-color: var(--glow);
-  box-shadow:
-    0 0 6px var(--glow),
-    0 0 22px color-mix(in srgb, var(--glow) 45%, transparent);
+  /* a thin polished-chrome line instead of a neon glow */
+  border-bottom: 2px solid;
+  border-image: var(--chrome-line) 1;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.35);
 }
-/* the glow colour only fades once the page is up (theme.js adds
-   .glow-anim), so a page whose glow is set on load starts in its colour
-   instead of fading in from the default */
-:root.glow-anim .site-header {
-  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+/* the project pages' text bar gets the same chrome line on top */
+html .project-bottom {
+  border-top: 2px solid;
+  border-image: var(--chrome-line) 1;
+  box-shadow: 0 -2px 6px rgba(0,0,0,0.3);
 }
 .site-header .menu a,
 .site-header .ig-link {
   color: var(--menu-fg) !important;
   text-shadow: none !important;
-  transition: color 0.25s ease, text-shadow 0.25s ease;
+  transition: color 0.25s ease;
 }
 .site-header .menu a.active {
   color: var(--fg) !important;
@@ -73,22 +100,14 @@ html, body {
 .site-header .menu a:hover,
 .site-header .menu a.touch-hover {
   color: var(--fg) !important;
-  text-shadow:
-    0 0 4px color-mix(in srgb, var(--glow) 80%, transparent),
-    0 0 10px var(--glow),
-    0 0 24px var(--glow) !important;
 }
 .site-header .ig-link svg,
 .sound-toggle svg {
-  transition: transform 0.2s ease, filter 0.25s ease;
+  transition: transform 0.2s ease;
 }
 .site-header .ig-link:hover,
 .sound-toggle:hover {
   color: var(--fg) !important;
-}
-.site-header .ig-link:hover svg,
-.sound-toggle:hover svg {
-  filter: drop-shadow(0 0 4px var(--glow)) drop-shadow(0 0 8px var(--glow));
 }
 /* sound on/off toggle, styled like the instagram icon beside it */
 .sound-toggle {
@@ -167,12 +186,6 @@ html, body {
 .corner-menu a.active {
   color: var(--page-fg) !important;
 }
-.corner-menu a:hover,
-.corner-menu a.touch-hover {
-  text-shadow:
-    0 0 4px color-mix(in srgb, var(--glow) 70%, transparent),
-    0 0 14px var(--glow);
-}
 
 /* links inside a project's media line and description */
 .project-desc-meta a,
@@ -181,10 +194,9 @@ html, body {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
-  transition: color 0.2s ease, text-shadow 0.2s ease;
+  transition: color 0.2s ease;
 }
 .project-desc-meta a:hover,
 .project-desc a:hover {
   color: var(--page-fg);
-  text-shadow: 0 0 8px var(--glow);
 }

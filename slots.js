@@ -389,15 +389,12 @@
     reel.tagNameEl = reel.tagEl.querySelector("b");
     reel.windowEl.appendChild(reel.tagEl);
 
-    reel.outlineEl = document.createElementNS(SVG_NS, "path");
-    if (outlines) outlines.appendChild(reel.outlineEl);
     machine.insertBefore(reel.windowEl, outlines);
   });
   }
   function removeReels() {
     reels.forEach(function (reel) {
       reel.windowEl.remove();
-      reel.outlineEl.remove();
     });
   }
   buildReels();
@@ -405,11 +402,32 @@
   // --- reel shapes: a rounded rectangle, and on the middle reel a curved
   // notch in the bottom edge that hugs the oval logo button sitting half
   // over it. the same path clips the window and draws its glowing outline.
+  // the fillet joining a horizontal edge (at height by) to the round end
+  // of a capsule notch (circle radius b centred at (ex, by)), on the
+  // outside: fx = where it leaves the edge, (tx, ty) = where it meets the
+  // circle. dir +1 for the right end, -1 for the left
+  function capsuleCorner(ex, by, b, f, dir) {
+    if (!f) return { fx: ex + dir * b, tx: ex + dir * b, ty: by };
+    var fx = ex + dir * Math.sqrt((b + f) * (b + f) - f * f);
+    return { fx: fx, tx: ex + (fx - ex) * b / (b + f), ty: by - f * b / (b + f) };
+  }
   function reelPath(x, y, w, h, r, notch) {
     var d = "M" + (x + r) + "," + y +
       " H" + (x + w - r) + " A" + r + "," + r + " 0 0 1 " + (x + w) + "," + (y + r) +
       " V" + (y + h - r) + " A" + r + "," + r + " 0 0 1 " + (x + w - r) + "," + (y + h);
-    if (notch) {
+    if (notch && notch.capsule) {
+      // a capsule: straight top, round ends - the display's own shape. the
+      // bottom edge flows into it through a small fillet on each side
+      // instead of meeting it at a sharp corner
+      var cxn = x + w / 2, by = y + h, a = notch.rx, b = notch.ry, f = notch.f || 0;
+      var cr = capsuleCorner(cxn + a - b, by, b, f, 1), cl = capsuleCorner(cxn - a + b, by, b, f, -1);
+      d += " H" + cr.fx +
+        " A" + f + "," + f + " 0 0 1 " + cr.tx + "," + cr.ty +
+        " A" + b + "," + b + " 0 0 0 " + (cxn + a - b) + "," + (by - b) +
+        " H" + (cxn - a + b) +
+        " A" + b + "," + b + " 0 0 0 " + cl.tx + "," + cl.ty +
+        " A" + f + "," + f + " 0 0 1 " + cl.fx + "," + by;
+    } else if (notch) {
       d += " H" + (x + w / 2 + notch.rx) +
         " A" + notch.rx + "," + notch.ry + " 0 0 0 " + (x + w / 2 - notch.rx) + "," + (y + h);
     }
@@ -427,12 +445,119 @@
     btnH = btnW * LOGO_ASPECT;
     button.style.width = btnW + "px";
     button.style.height = btnH + "px";
-    if (outer) outer.style.paddingBottom = (btnH / 2 + 3 * vmin + 28) + "px";
+    if (outer) {
+      // room below for the badge and the cabinet chin, above for the visor
+      var cs = chromeSizes();
+      outer.style.paddingBottom = (btnH * 0.62 + cs.p + cs.rim + 3 * vmin + 24) + "px";
+      outer.style.paddingTop = (3 * vmin + 28 + cs.p + cs.crestH + cs.rim) + "px";
+      // and at the sides for the frame and its bulging flanks
+      var side = Math.max(4 * vmin, cs.p + cs.rim + 6) + "px";
+      outer.style.paddingLeft = side;
+      outer.style.paddingRight = side;
+    }
   }
 
+  // --- chrome: instead of glowing outlines, each reel window gets a
+  // raised chrome bezel (dark edge, chrome band, highlight), and the whole
+  // machine sits in a chrome cabinet like the front of a decorated truck:
+  // an arched visor on top, gently bulging flanks, and a rounded chin
+  // under the LKW badge.
+  function svgEl(tag, attrs, parent) {
+    var el = document.createElementNS(SVG_NS, tag);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+  // a solid liquid-chrome tube along one path, built like the ring of the
+  // LKW badge: stacked strokes give its cross-section (dark edge, bright
+  // chrome, a dark valley, a sharp highlight), and a lighting filter
+  // (chromeFilter) turns the band into a raised, polished 3d surface
+  // rings across the tube, outside in - modelled on the badge's chrome
+  var CHROME_RINGS = [
+    [1.0, "chrome-edge", 2.5],   // dark outer edge (+2.5px)
+    [1.0, "chrome-band", 0],     // chrome base, with reflections along it
+    [0.8, "chrome-light", 0],    // bright
+    [0.56, "chrome-valley", 0],  // the dark band
+    [0.36, "chrome-mid", 0],     // mid grey
+    [0.15, "chrome-shine", 0]    // sharp white highlight
+  ];
+  function chromeStroke(group, d, width) {
+    CHROME_RINGS.forEach(function (ring) {
+      svgEl("path", { d: d, class: ring[1], "stroke-width": Math.max(1, width * ring[0] + ring[2]) }, group);
+    });
+  }
+  // the 3d lighting, sized to the tube thickness: the band's shape is
+  // blurred into a rounded "height map", lit from the top left; the
+  // diffuse light shades it, the specular light adds the wet highlights
+  function chromeFilter(id, width) {
+    var old = document.getElementById(id);
+    if (old) old.remove();
+    // drawn over a fixed area around the whole machine - a box relative to
+    // each shape would be zero-high for perfectly straight lines and hide them
+    var W = machine.clientWidth, H = machine.clientHeight, m = 160;
+    var f = svgEl("filter", { id: id, filterUnits: "userSpaceOnUse", x: -m, y: -m, width: W + 2 * m, height: H + 2 * m + btnH, "color-interpolation-filters": "sRGB" }, defs);
+    svgEl("feGaussianBlur", { in: "SourceAlpha", stdDeviation: (width * 0.28).toFixed(2), result: "bump" }, f);
+    var dif = svgEl("feDiffuseLighting", { in: "bump", surfaceScale: (width * 0.35).toFixed(2), diffuseConstant: "1.15", "lighting-color": "#ffffff", result: "shade" }, f);
+    svgEl("feDistantLight", { azimuth: "225", elevation: "48" }, dif);
+    var spec = svgEl("feSpecularLighting", { in: "bump", surfaceScale: (width * 0.35).toFixed(2), specularConstant: "1.25", specularExponent: "26", "lighting-color": "#ffffff", result: "spec" }, f);
+    svgEl("feDistantLight", { azimuth: "225", elevation: "52" }, spec);
+    svgEl("feComposite", { in: "spec", in2: "SourceAlpha", operator: "in", result: "specIn" }, f);
+    // chrome colours x diffuse shading, then add the highlights
+    svgEl("feComposite", { in: "SourceGraphic", in2: "shade", operator: "arithmetic", k1: "1.05", k2: "0.15", k3: "0", k4: "0", result: "lit" }, f);
+    svgEl("feComposite", { in: "lit", in2: "specIn", operator: "arithmetic", k1: "0", k2: "1", k3: "0.85", k4: "0" }, f);
+    return "url(#" + id + ")";
+  }
+  var cabinetSvg = svgEl("svg", { class: "cabinet", "aria-hidden": "true" });
+  machine.insertBefore(cabinetSvg, machine.firstChild);
+  var defs = svgEl("defs", {}, cabinetSvg);
+  // polished chrome: bright and dark bands, like a curved reflection
+  var g1 = svgEl("linearGradient", { id: "chromeGrad", x1: "0", y1: "0", x2: "0", y2: "1" }, defs);
+  [[0, "#f6f6f8"], [0.1, "#9a9da5"], [0.24, "#ffffff"], [0.4, "#55585f"], [0.5, "#1f2024"],
+   [0.64, "#c8cbd1"], [0.82, "#8b8e96"], [1, "#f3f3f5"]].forEach(function (st) {
+    svgEl("stop", { offset: st[0], "stop-color": st[1] }, g1);
+  });
+  var g2 = svgEl("linearGradient", { id: "cabinetBody", x1: "0", y1: "0", x2: "0", y2: "1" }, defs);
+  svgEl("stop", { offset: 0, style: "stop-color: var(--cabinet-top)" }, g2);
+  svgEl("stop", { offset: 1, style: "stop-color: var(--cabinet-bottom)" }, g2);
+  var cabinetGroup = svgEl("g", {}, cabinetSvg);
+
+  function chromeSizes() {
+    var vmin = Math.min(window.innerWidth, window.innerHeight) / 100;
+    var p = Math.max(14, Math.min(30, vmin * 2.8));          // frame around the reels
+    return {
+      vmin: vmin,
+      bezel: Math.max(7, Math.min(13, vmin * 1.15)),          // reel bezel thickness
+      p: p,
+      rim: Math.max(12, Math.min(26, vmin * 2.3)),            // cabinet rim thickness
+      crestH: Math.max(8, p * 0.75)                           // height of the visor arch
+    };
+  }
+  var plateGeom = { show: false };
+  // depth of the cabinet below the reels (reel bottom edge -> centre of
+  // the outer rim): room for the badge's lower half
+  function cabinetDepth(rim) { return btnH * 0.5 + rim * 0.3; }
+  var mergedSlats = null;                 // lower halves of the display rings
   function shapeReels() {
-    var r = 6;
+    var cs = chromeSizes();
+    var r = 10;
     var pad = Math.max(6, btnW * 0.045);
+    var bezel = cs.bezel;
+    var bezelFilter = chromeFilter("chromeBezel", bezel);
+    while (outlines && outlines.firstChild) outlines.removeChild(outlines.firstChild);
+    // the displays: centred on the bottom edge of the left and right
+    // reels, half over it like the badge on the middle one. only with
+    // three reels wide enough to hold them (not on a phone held upright)
+    // the frame around it is a full capsule ring (centre line: the
+    // display's edge + a small even gap + half the bezel)
+    var dpad = Math.max(3, bezel * 0.35) + (bezel + 2.5) / 2;
+    var ph = Math.max(22, Math.min(btnH * 0.3, 44));
+    var pw = ph * 3.6;
+    var sideW = REEL_COUNT === 3 ? reels[0].windowEl.offsetWidth : 0;
+    plateGeom = {
+      show: REEL_COUNT === 3 && sideW > pw + 2 * dpad + 2 * r + 16,
+      h: ph, w: pw, a: pw / 2 + dpad, b: ph / 2 + dpad
+    };
+    drawCabinet(cs);
     reels.forEach(function (reel, i) {
       var w = reel.windowEl.offsetWidth, h = reel.windowEl.offsetHeight;
       var notch = null;
@@ -441,11 +566,91 @@
           rx: Math.min(btnW / 2 + pad, w / 2 - r - 1),
           ry: btnH / 2 + pad
         };
+      } else if (plateGeom.show) {
+        notch = { rx: plateGeom.a, ry: plateGeom.b, capsule: true };
       }
       reel.windowEl.style.clipPath = 'path("' + reelPath(0, 0, w, h, r, notch) + '")';
-      reel.outlineEl.setAttribute("d",
-        reelPath(reel.windowEl.offsetLeft, reel.windowEl.offsetTop, w, h, r, notch));
+      if (outlines) {
+        var g = svgEl("g", { filter: bezelFilter }, outlines);
+        var dAll = reelPath(reel.windowEl.offsetLeft, reel.windowEl.offsetTop, w, h, r, notch);
+        if (notch && notch.capsule) {
+          // the display ring's lower half is part of the same chrome shape
+          if (mergedSlats) dAll += i === 0 ? mergedSlats.left : mergedSlats.right;
+        }
+        // all of it as one shape: the chrome layers run straight through
+        // the joints, so it reads as one cast piece
+        chromeStroke(g, dAll, bezel);
+      }
     });
+  }
+
+  // the two displays (total spins / seen), set into the side reels' frames
+  var platesEls = [document.getElementById("plateSpins"), document.getElementById("plateSeen")];
+  function placePlate(el, show, x, y, w, h) {
+    if (!el) return;
+    el.classList.toggle("hidden", !show);
+    el.style.left = x + "px";
+    el.style.top = y + "px";
+    el.style.width = w + "px";
+    el.style.setProperty("--plate-h", h + "px");
+  }
+
+
+  function drawCabinet(cs) {
+    while (cabinetGroup.firstChild) cabinetGroup.removeChild(cabinetGroup.firstChild);
+    var W = machine.clientWidth, H = machine.clientHeight;
+    var p = cs.p, rim = cs.rim, bezel = cs.bezel;
+    var R = p + 14;                                           // corner radius
+    var X0 = -p, X1 = W + p, Y0 = -p;
+    var Y1 = H + cabinetDepth(rim);                           // bottom edge, under the side reels
+    var cx = W / 2;
+    var crestW = Math.min(W * 0.34, 520), crestH = cs.crestH, k = crestH * 1.6;
+    var chinW = btnW + 2 * p, chinH = btnH * 0.12 + p * 0.9, kc = p * 1.2;
+    var bulge = Math.max(3, p * 0.35);
+    var d =
+      "M" + (X0 + R) + "," + Y0 +
+      // visor: a raised arch across the middle of the top edge
+      " H" + (cx - crestW / 2 - k) +
+      " C" + (cx - crestW / 2) + "," + Y0 + " " + (cx - crestW / 2) + "," + (Y0 - crestH) + " " + (cx - crestW / 2 + k) + "," + (Y0 - crestH) +
+      " H" + (cx + crestW / 2 - k) +
+      " C" + (cx + crestW / 2) + "," + (Y0 - crestH) + " " + (cx + crestW / 2) + "," + Y0 + " " + (cx + crestW / 2 + k) + "," + Y0 +
+      " H" + (X1 - R) +
+      " Q" + X1 + "," + Y0 + " " + X1 + "," + (Y0 + R) +
+      // flanks bulge out a little
+      " Q" + (X1 + bulge) + "," + ((Y0 + Y1) / 2) + " " + X1 + "," + (Y1 - R) +
+      " Q" + X1 + "," + Y1 + " " + (X1 - R) + "," + Y1 +
+      // chin: a rounded dip under the badge
+      " H" + (cx + chinW / 2 + kc) +
+      " C" + (cx + chinW / 2) + "," + Y1 + " " + (cx + chinW / 2) + "," + (Y1 + chinH) + " " + (cx + chinW / 2 - kc) + "," + (Y1 + chinH) +
+      " H" + (cx - chinW / 2 + kc) +
+      " C" + (cx - chinW / 2) + "," + (Y1 + chinH) + " " + (cx - chinW / 2) + "," + Y1 + " " + (cx - chinW / 2 - kc) + "," + Y1 +
+      " H" + (X0 + R) +
+      " Q" + X0 + "," + Y1 + " " + X0 + "," + (Y1 - R) +
+      " Q" + (X0 - bulge) + "," + ((Y0 + Y1) / 2) + " " + X0 + "," + (Y0 + R) +
+      " Q" + X0 + "," + Y0 + " " + (X0 + R) + "," + Y0 + " Z";
+    svgEl("path", { d: d, class: "cabinet-body" }, cabinetGroup);
+    // the displays sit on the side reels' bottom edge (see shapeReels).
+    // the lower half of each display's capsule frame closes it underneath;
+    // it's drawn as one shape with that reel's bezel (mergedSlats)
+    var show = plateGeom.show;
+    var pxL = show ? reels[0].windowEl.offsetLeft + reels[0].windowEl.offsetWidth / 2 : 0;
+    var pxR = show ? reels[2].windowEl.offsetLeft + reels[2].windowEl.offsetWidth / 2 : 0;
+    placePlate(platesEls[0], show, pxL, H, plateGeom.w, plateGeom.h);
+    placePlate(platesEls[1], show, pxR, H, plateGeom.w, plateGeom.h);
+    mergedSlats = null;
+    if (show) {
+      var lower = function (px) {
+        var qa = plateGeom.a, qb = plateGeom.b;
+        return " M" + (px - qa) + "," + H +
+          " A" + qb + "," + qb + " 0 0 0 " + (px - qa + qb) + "," + (H + qb) +
+          " H" + (px + qa - qb) +
+          " A" + qb + "," + qb + " 0 0 0 " + (px + qa) + "," + H;
+      };
+      mergedSlats = { left: lower(pxL), right: lower(pxR) };
+    }
+    // the chrome rim around the whole cabinet
+    var rimGroup = svgEl("g", { filter: chromeFilter("chromeRim", rim) }, cabinetGroup);
+    chromeStroke(rimGroup, d, rim);
   }
 
   // --- geometry: each reel is a polygonal drum of n flat faces, each face
@@ -521,7 +726,11 @@
     var left = ((href && PROJECT_IMAGES[href]) || [])
       .map(function (f) { return projectImageSrc(href, f); })
       .filter(function (src) { return taken.indexOf(src) < 0; });
-    var src = left.length ? left[Math.floor(Math.random() * left.length)] : webpSrc(name);
+    // prefer images this visitor hasn't seen yet, so every spin can show
+    // something new; once a project's images are all seen, any of them
+    var unseen = left.filter(function (src) { return stats.seen.indexOf(src) < 0; });
+    var pool = unseen.length ? unseen : left;
+    var src = pool.length ? pool[Math.floor(Math.random() * pool.length)] : webpSrc(name);
     reel.pick = { href: href, src: src };
     loadImage(src);
   }
@@ -585,12 +794,19 @@
     later(growAt, function () {
       sfx.grow();
       reels.forEach(function (reel, i) {
-        // on a slow connection, skip a reel whose image isn't loaded yet
-        // rather than have it pop in late (it stays cached for next time)
-        if (!imageReady[picks[i].src]) return;
-        later(i * REVEAL_STAGGER, function () {
+        function grow() {
           showReveal(reel, picks[i]);
           glowWhile(reel, REVEAL_GROW);
+        }
+        if (imageReady[picks[i].src]) {
+          later(i * REVEAL_STAGGER, grow);
+          return;
+        }
+        // not loaded yet (slow connection): grow as soon as it arrives, as
+        // long as there's still time before the reveal shrinks back
+        var token = seqToken, deadline = performance.now() + REVEAL_GROW + REVEAL_HOLD - 800;
+        loadImage(picks[i].src).then(function (src) {
+          if (src && token === seqToken && performance.now() < deadline) grow();
         });
       });
     });
@@ -753,7 +969,6 @@
       clearTag(reel);
     });
     thisSpinMs = 0;
-    if (outer) outer.classList.add("is-busy");
     cancelRevealSequence();
     setButton("stop");
     sfx.start();
@@ -783,7 +998,6 @@
     state = "idle";
     setButton("start");
     machine.classList.remove("is-spinning");
-    if (outer) outer.classList.remove("is-busy");
     reels.forEach(showTag);
     recordSpin();
     // the phone was turned during the spin: switch layouts now instead
@@ -795,22 +1009,24 @@
   // --- workspace readouts, from what actually happens on the page:
   // spins, how many of all project images have been revealed, how long
   // the current/last spin ran, total time spent spinning, and the reels'
-  // distance - how many tiles have run past
-  // the middle in total. they last for the visit (sessionStorage), so
-  // leaving for a project page and coming back continues the count.
-  var TOTAL_IMAGES = Object.keys(PROJECT_IMAGES).reduce(function (n, k) { return n + PROJECT_IMAGES[k].length; }, 0);
+  // "seen" counts the different big images the visitor has been shown -
+  // the ones that grow out of the reels after a spin (at most 3 new per
+  // spin, and nothing for one seen before) - out of all that can appear:
+  // every project image, plus the own image of each tile without a
+  // project page. kept in the browser (localStorage), so it keeps adding
+  // up across visits.
+  var TOTAL_IMAGES = Object.keys(PROJECT_IMAGES).reduce(function (n, k) { return n + PROJECT_IMAGES[k].length; }, 0) +
+    IMAGES.filter(function (name) { return !LINKS[name]; }).length;
+  var STATS_KEY = "lkw_slots_stats4";
   var stats = { spins: 0, seen: [], spinMs: 0, tiles: 0 };
   var thisSpinMs = 0;
   try {
-    var saved = JSON.parse(sessionStorage.getItem("lkw_slots_stats2") || "null");
-    if (saved && typeof saved.spins === "number") stats = saved;
+    var saved = JSON.parse(localStorage.getItem(STATS_KEY) || "null");
+    if (saved && typeof saved.spins === "number" && saved.seen) stats = saved;
   } catch (e) {}
   function saveStats() {
-    try { sessionStorage.setItem("lkw_slots_stats2", JSON.stringify(stats)); } catch (e) {}
+    try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (e) {}
   }
-  var wsDistance = document.getElementById("wsDistance"), wsSpins = document.getElementById("wsSpins"),
-      wsSeen = document.getElementById("wsSeen"), wsSpin = document.getElementById("wsSpin"),
-      wsTime = document.getElementById("wsTime");
   function setText(el, text) {
     if (el && el.textContent !== text) el.textContent = text;
   }
@@ -835,18 +1051,12 @@
     reel.tagPosEl.textContent = "--/" + pad2(reel.n);
     reel.tagNameEl.textContent = "";
   }
+  // the chrome display plates in the cabinet
+  var plateSpins = document.getElementById("plateSpinsValue"),
+      plateSeen = document.getElementById("plateSeenValue");
   function renderStats() {
-    setText(wsDistance, "distance " + stats.tiles.toLocaleString("en") + " tiles");
-    setText(wsSpins, "spins " + stats.spins);
-    setText(wsSeen, "seen " + stats.seen.length + "/" + TOTAL_IMAGES);
-    setText(wsSpin, "spin " + formatTime(thisSpinMs));
-    setText(wsTime, "total " + formatTime(stats.spinMs));
-  }
-  function flashReadout(el) {
-    if (!el) return;
-    el.classList.add("hot");
-    clearTimeout(el.hotTimer);
-    el.hotTimer = setTimeout(function () { el.classList.remove("hot"); }, 1600);
+    setText(plateSpins, String(stats.spins));
+    setText(plateSeen, stats.seen.length + "/" + TOTAL_IMAGES);
   }
   // called from the spin loop: one tile past the middle, and frame time
   var lastRender = 0;
@@ -861,13 +1071,16 @@
     saveStats();
     renderStats();
   }
-  // a revealed project image counts as seen (front page fallbacks don't)
-  function markSeen(src) {
-    if (src.indexOf("/images/frontpage/reveal/") !== 0 || stats.seen.indexOf(src) >= 0) return;
+  function addSeen(src) {
+    if (!src || stats.seen.indexOf(src) >= 0) return false;
     stats.seen.push(src);
+    return true;
+  }
+  // a project image that grew out of a reel
+  function markSeen(src) {
+    if (!addSeen(src)) return;
     saveStats();
     renderStats();
-    flashReadout(wsSeen);
   }
   renderStats();
 
