@@ -3,13 +3,100 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>lkw.fyi</title>
-<meta name="description" content="LKW is a visual artist and cross-disciplinary researcher based between Vienna and Berlin.">
-<meta property="og:title" content="lkw.fyi">
-<meta property="og:description" content="LKW is a visual artist and cross-disciplinary researcher based between Vienna and Berlin.">
+<title>about · lkw.fyi</title>
+<meta name="description" content="LKW is a visual artist and cross-disciplinary researcher with a background in philosophy, based between Vienna and Berlin. Education, exhibitions and writing.">
+<link rel="canonical" href="https://lkw.fyi/about/">
+<meta property="og:type" content="profile">
+<meta property="og:site_name" content="lkw.fyi">
+<meta property="og:url" content="https://lkw.fyi/about/">
+<meta property="og:title" content="about · lkw.fyi">
+<meta property="og:description" content="LKW is a visual artist and cross-disciplinary researcher with a background in philosophy, based between Vienna and Berlin. Education, exhibitions and writing.">
+<meta property="og:image" content="https://lkw.fyi/images/lkw.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Person",
+   "@id": "https://lkw.fyi/#person",
+   "name": "Lea Kristin Würtenberger",
+   "alternateName": [
+    "LKW",
+    "Lea Würtenberger",
+    "Lea Kristin Wuertenberger",
+    "Lea Wuertenberger"
+   ],
+   "url": "https://lkw.fyi/",
+   "image": "https://lkw.fyi/images/lkw.jpg",
+   "jobTitle": "Visual artist and cross-disciplinary researcher",
+   "description": "Visual artist and cross-disciplinary researcher with a background in philosophy, based between Vienna and Berlin.",
+   "knowsAbout": [
+    "contemporary art",
+    "philosophy",
+    "philosophy of games",
+    "epistemology",
+    "game design",
+    "slot machines",
+    "sculpture",
+    "costume design"
+   ],
+   "alumniOf": [
+    {
+     "@type": "CollegeOrUniversity",
+     "name": "University of Applied Arts Vienna"
+    },
+    {
+     "@type": "CollegeOrUniversity",
+     "name": "Free University Berlin"
+    },
+    {
+     "@type": "CollegeOrUniversity",
+     "name": "LMU Munich"
+    },
+    {
+     "@type": "CollegeOrUniversity",
+     "name": "Seoul National University"
+    },
+    {
+     "@type": "CollegeOrUniversity",
+     "name": "Sorbonne Paris IV"
+    }
+   ],
+   "sameAs": [
+    "https://www.instagram.com/aka.lkw/"
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://lkw.fyi/#website",
+   "url": "https://lkw.fyi/",
+   "name": "lkw.fyi",
+   "author": {
+    "@id": "https://lkw.fyi/#person"
+   },
+   "inLanguage": "en"
+  },
+  {
+   "@type": "ProfilePage",
+   "@id": "https://lkw.fyi/about/",
+   "url": "https://lkw.fyi/about/",
+   "name": "about",
+   "mainEntity": {
+    "@id": "https://lkw.fyi/#person"
+   },
+   "isPartOf": {
+    "@id": "https://lkw.fyi/#website"
+   }
+  }
+ ]
+}
+</script>
 <link rel="icon" type="image/png" href="/favicon.png?v=2">
 <link rel="stylesheet" href="/styles/menu.css">
 <link rel="stylesheet" href="/styles/site-header.css">
+<link rel="stylesheet" href="/styles/theme.css">
+<script src="/theme.js"></script>
 <style>
   html, body {
     height: 100%;
@@ -46,8 +133,9 @@
   }
   /* the left side - the description at the top, and right underneath it
      the two columns (education | institutions). one text size for the
-     whole block: the script below shrinks --about-fs just enough that the
-     arial black first line fits on one line, and everything follows it.
+     whole block (the first line is set larger, like the section titles);
+     the script below scales all of it down together (--about-scale) a
+     little, only when the block doesn't fit the window's height.
      overflow-y only kicks in as a hidden fallback for a very short/
      squeezed window, so nothing gets clipped. */
   .about-text {
@@ -64,8 +152,8 @@
     overflow-y: auto;
     scrollbar-width: none;
     font-family: Arial, Helvetica, sans-serif;
-    font-size: var(--about-fs, clamp(0.8rem, min(1.1vw, 1.85vh), 1.05rem));
-    color: #000000;
+    font-size: calc(clamp(0.8rem, min(1.1vw, 1.85vh), 1.05rem) * var(--about-scale, 1));
+    color: var(--page-fg);
     z-index: 800;
   }
   .about-text::-webkit-scrollbar {
@@ -76,10 +164,14 @@
   .about-blurb {
     line-height: 1.5;
   }
+  /* the opening statement: same size and weight as the section titles
+     ("education"), wrapping onto balanced lines where it doesn't fit */
   .about-blurb .about-lead {
     font-family: 'Arial Black', Arial, sans-serif;
     font-weight: 900;
-    white-space: nowrap;
+    font-size: calc(clamp(1.1rem, 1.9vw, 1.6rem) * var(--about-scale, 1));
+    line-height: 1.25;
+    text-wrap: balance;
   }
   .about-blurb p,
   .about-cv p {
@@ -114,7 +206,7 @@
     margin: 0 0 0.8em;
     font-family: 'Arial Black', Arial, sans-serif;
     font-weight: 900;
-    font-size: clamp(1.1rem, 1.9vw, 1.6rem);
+    font-size: calc(clamp(1.1rem, 1.9vw, 1.6rem) * var(--about-scale, 1));
     line-height: 1.25;
   }
   /* date tag in its own narrow column, school and programme stacked to
@@ -133,8 +225,8 @@
     display: inline-block;
     padding: 0.2em 0.65em;
     border-radius: 999px;
-    background: #000000;
-    color: #ffffff;
+    background: var(--page-fg);
+    color: var(--bg);
     font-weight: 700;
     letter-spacing: 0.04em;
     font-size: 0.8em;
@@ -181,7 +273,7 @@
       margin-top: 4px;
       height: calc(100% - 4px);
       border-radius: 7px;
-      background: rgba(0, 0, 0, 0.12);
+      background: var(--track);
       cursor: pointer;
     }
     .about-scroll-thumb {
@@ -192,7 +284,7 @@
       width: 100%;
       height: 100%;
       border-radius: 7px;
-      background: #000000;
+      background: var(--thumb);
     }
     .about-scroll {
       flex: 1 1 auto;
@@ -222,7 +314,6 @@
       font-size: 0.85rem;
     }
     /* far too long for one line at a readable size on a phone */
-    .about-blurb .about-lead,
     .about-education .edu-school {
       white-space: normal;
     }
@@ -250,13 +341,18 @@
 <img id="cornerlogo" src="/images/logogruen.webp" alt="back to home">
 
 <header class="site-header">
+  <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="light mode"></button>
   <nav class="menu">
+    <a href="/" data-page="home">home</a>
     <a href="/work/" data-page="work">index</a>
     <a href="/about/" data-page="about">about</a>
     <a href="mailto:aka@lkw.fyi" data-page="contact">e-mail</a>
     <a href="https://www.instagram.com/aka.lkw/" target="_blank" rel="noopener noreferrer" class="ig-link" aria-label="Instagram">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.3" cy="6.7" r="0.9" fill="currentColor"/></svg>
     </a>
+    <button type="button" class="sound-toggle" id="soundToggle" aria-pressed="true" aria-label="sound on">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path class="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
   </nav>
 </header>
 
@@ -291,7 +387,7 @@
         <div class="about-cv" id="aboutCv">
         <p>As an artist, I have worked with, among others: <em>SpielArt Theaterfestival</em>, <em>Villa Stuck</em>, <em>Potsdamer Tanztage</em>, <em>Live from Earth Klub</em>, <em>Zentrale Zentrale</em>, <em>White Noise Seoul</em>, <em>Symposium Urbanum Nürnberg</em> and <em>Donaufestival</em>. </p>
           <p>As a researcher, I have taught or worked at the <em>Munich Center for Mathematical Philosophy</em>, the <em>Munich Center for Ethics</em>, <em>Freie Universität Berlin</em>, the <em>Alfred Toepfer Stiftung's Europakolleg Cultural Sustainability</em>, <em>Forum für Freiraum</em> and the <em>German Academic Scholarship Foundation</em>. </p>
-        <p>I co-founded and edited the satirical philosophy magazine <em>Die Funzel. Halbjahresschrift für prätentiöse Studien.</em>, and have written for <em>Arts of the Working Class</em>, <em>springerin</em> and <em>Süddeutsche Zeitung</em>.</p>
+        <p>As an independent author I write on topics in the philosophy of knowledge, tech, media and games for a broader audience. I co-founded and edited the satirical philosophy magazine <em>Die Funzel. Halbjahresschrift für prätentiöse Studien.</em>, and have written for <em>Arts of the Working Class</em>, <em>springerin</em> and <em>Philosophie Magazin</em>.</p>
         </div>
       </div>
     </div>
@@ -300,6 +396,7 @@
 
 <script src="/bounce.js"></script>
 <script src="/menu.js"></script>
+<script src="/sfx.js"></script>
 <script src="/corner-logo.js"></script>
 <script>
   (function () {
@@ -320,23 +417,27 @@
   })();
 
   (function () {
-    // landscape: the arial black first line stays on one line - if it
-    // doesn't fit at the default size, the whole text block's size
-    // (--about-fs) shrinks just enough that it does, so all text on the
-    // page stays the same size. portrait lets that line wrap instead.
+    // landscape: if the text block doesn't fit the window's height, scale
+    // all of its text (body, opening line, section titles) down together
+    // just enough that it does - only when needed, and never below 70%.
+    // portrait scrolls instead.
     var text = document.getElementById("aboutText");
-    var lead = document.getElementById("aboutLead");
-    if (!text || !lead) return;
+    if (!text) return;
     var portrait = window.matchMedia("(orientation: portrait)");
 
     function fit() {
-      text.style.removeProperty("--about-fs");
+      var root = document.documentElement;
+      root.style.removeProperty("--about-scale");
       if (portrait.matches) return;
-      var overflow = lead.scrollWidth / lead.clientWidth;
-      if (overflow > 1) {
-        var size = parseFloat(getComputedStyle(text).fontSize);
-        text.style.setProperty("--about-fs", (size / overflow) * 0.99 + "px");
+      var lo = 0.7, hi = 1;
+      if (text.scrollHeight <= text.clientHeight + 1) return;
+      // binary search for the largest scale that fits
+      for (var i = 0; i < 10; i++) {
+        var mid = (lo + hi) / 2;
+        root.style.setProperty("--about-scale", mid);
+        if (text.scrollHeight <= text.clientHeight + 1) lo = mid; else hi = mid;
       }
+      root.style.setProperty("--about-scale", lo);
     }
 
     fit();

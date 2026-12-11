@@ -3,13 +3,50 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>lkw.fyi</title>
-<meta name="description" content="LKW is a visual artist and cross-disciplinary researcher based between Vienna and Berlin.">
-<meta property="og:title" content="lkw.fyi">
-<meta property="og:description" content="LKW is a visual artist and cross-disciplinary researcher based between Vienna and Berlin.">
+<title>index · lkw.fyi</title>
+<meta name="description" content="All works by LKW: slot game installations, sculpture, costume and stage design, publications and research projects.">
+<link rel="canonical" href="https://lkw.fyi/work/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="lkw.fyi">
+<meta property="og:url" content="https://lkw.fyi/work/">
+<meta property="og:title" content="index · lkw.fyi">
+<meta property="og:description" content="All works by LKW: slot game installations, sculpture, costume and stage design, publications and research projects.">
+<meta property="og:image" content="https://lkw.fyi/images/lkw.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebSite",
+   "@id": "https://lkw.fyi/#website",
+   "url": "https://lkw.fyi/",
+   "name": "lkw.fyi",
+   "author": {
+    "@id": "https://lkw.fyi/#person"
+   },
+   "inLanguage": "en"
+  },
+  {
+   "@type": "CollectionPage",
+   "@id": "https://lkw.fyi/work/",
+   "url": "https://lkw.fyi/work/",
+   "name": "index",
+   "isPartOf": {
+    "@id": "https://lkw.fyi/#website"
+   },
+   "author": {
+    "@id": "https://lkw.fyi/#person"
+   }
+  }
+ ]
+}
+</script>
 <link rel="icon" type="image/png" href="/favicon.png?v=2">
 <link rel="stylesheet" href="/styles/menu.css">
 <link rel="stylesheet" href="/styles/site-header.css">
+<link rel="stylesheet" href="/styles/theme.css">
+<script src="/theme.js"></script>
 <style>
   html, body {
     height: 100%;
@@ -45,7 +82,7 @@
     margin-top: 18px;
     height: calc(100% - 18px);
     border-radius: 7px;
-    background: rgba(0, 0, 0, 0.12);
+    background: var(--track);
     cursor: pointer;
   }
   .worklist-thumb {
@@ -55,7 +92,7 @@
     width: 100%;
     height: 100%;
     border-radius: 7px;
-    background: #000000;
+    background: var(--thumb);
   }
   .worklist {
     flex: 1 1 auto;
@@ -80,7 +117,7 @@
     font-weight: 400;
     text-transform: lowercase;
     text-decoration: none;
-    color: #000000;
+    color: var(--page-fg);
     text-shadow: none;
     font-size: clamp(2rem, 5.5vw, 3.75rem);
     line-height: 0.86;
@@ -108,16 +145,18 @@
     vertical-align: middle;
     margin-left: 0.5em;
   }
+  /* same monospace as the front page's reel labels; colour per label
+     stays (set inline, see the script below) */
   .worklist .tag {
     display: inline-block;
     padding: 0.2em 0.65em;
     border-radius: 999px;
     background: #000000;
     color: #ffffff;
-    font-family: Arial, Helvetica, sans-serif;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-weight: 600;
+    text-transform: lowercase;
+    letter-spacing: 0.02em;
     font-size: clamp(0.65rem, 0.9vw, 0.85rem);
   }
   .approach {
@@ -129,11 +168,13 @@
     max-height: 60vh;
     overflow-y: auto;
     z-index: 800;
-    background: #ffffff;
+    background: var(--bg);
+    background-image: var(--texture);
+    background-attachment: fixed;
     font-family: Arial, Helvetica, sans-serif;
     font-size: clamp(0.85rem, 1.1vw, 1.05rem);
     line-height: 1.6;
-    color: #000000;
+    color: var(--page-fg);
   }
   .approach p a {
     color: inherit;
@@ -188,6 +229,7 @@
       background: transparent;
       cursor: pointer;
       position: relative;
+      color: var(--page-fg);
     }
     .approach-fold::before {
       content: "";
@@ -196,7 +238,7 @@
       right: 0;
       top: 5px;
       height: 2px;
-      background: #000000;
+      background: var(--page-fg);
     }
     /* sits a few px below the line, not on top of it - same in both
        states, only the chevron's own direction flips. */
@@ -242,13 +284,18 @@
 <img id="cornerlogo" src="/images/logogruen.webp" alt="back to home">
 
 <header class="site-header">
+  <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="light mode"></button>
   <nav class="menu">
+    <a href="/" data-page="home">home</a>
     <a href="/work/" data-page="work">index</a>
     <a href="/about/" data-page="about">about</a>
     <a href="mailto:aka@lkw.fyi" data-page="contact">e-mail</a>
     <a href="https://www.instagram.com/aka.lkw/" target="_blank" rel="noopener noreferrer" class="ig-link" aria-label="Instagram">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.3" cy="6.7" r="0.9" fill="currentColor"/></svg>
     </a>
+    <button type="button" class="sound-toggle" id="soundToggle" aria-pressed="true" aria-label="sound on">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path class="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
   </nav>
 </header>
 
@@ -261,11 +308,10 @@
 
 <div class="approach expanded" id="approach">
   <p>I prefer work that is nerdy and fun to work that is dogmatically serious, and I choose my media according to the requirements of each project. While I have the longest history with text and textile work, in recent years this has included working with 3D software, game engines, electronics, airbrush, metal and inflatables.</p>
-  <p>I write analytical texts for a broader public on topics in tech, philosophy of games, media and (epistemic) agency.  </p>
   <p>As the duo <a href="https://publicaffection.xyz" target="_blank" rel="noopener noreferrer">public affection</a>, Franz Siebler and I develop didactic concepts and art in architecture that critically reflect on the rules and potentials of public space in the physical and digital realm.</p>
   <button type="button" class="approach-fold" id="approachFold" aria-expanded="true" aria-label="fold description">
     <svg class="chevron" viewBox="0 0 14 14" aria-hidden="true">
-      <path d="M4 5 L7 9 L10 5" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M4 5 L7 9 L10 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
   </button>
 </div>
@@ -279,6 +325,7 @@
 
 <script src="/bounce.js"></script>
 <script src="/menu.js"></script>
+<script src="/sfx.js"></script>
 <script src="/corner-logo.js"></script>
 <script>
   (function () {

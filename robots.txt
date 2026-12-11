@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /old-frontpage/
+
+Sitemap: https://lkw.fyi/sitemap.xml

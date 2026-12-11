@@ -69,6 +69,10 @@
     function applyFrame(x, y) {
       el.style.transform = "translate(" + x + "px," + y + "px)";
     }
+    // a little knock on every wall hit, on pages that load /sfx.js
+    function knock() {
+      if (window.lkwSfx) window.lkwSfx.knock();
+    }
 
     // arrival: bounce naturally (like index, same constant speed) and just
     // keep going forever - it never settles into a static position.
@@ -82,6 +86,7 @@
         x: startX, y: startY, vx: startVx, vy: startVy,
         size: size, bounds: bounds, speed: speed,
         onFrame: applyFrame,
+        onBounce: knock,
         duration: null
       });
     }
@@ -134,6 +139,7 @@
         x: rect.left, y: rect.top, vx: v.vx, vy: v.vy,
         size: size, bounds: bounds, speed: speed,
         onFrame: applyFrame,
+        onBounce: knock,
         duration: 550,
         onDone: function (final) {
           try {
@@ -158,7 +164,7 @@
     // after this runs.
     window.lkwDepart = departTo;
 
-    document.querySelectorAll('.menu a[data-page="work"], .menu a[data-page="about"]').forEach(function (a) {
+    document.querySelectorAll('.menu a[data-page="home"], .menu a[data-page="work"], .menu a[data-page="about"]').forEach(function (a) {
       var page = a.getAttribute("data-page");
       if (page === currentPage) return;
       a.addEventListener("click", function (e) {

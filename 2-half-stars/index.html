@@ -3,13 +3,58 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>lkw.fyi</title>
-<meta name="description" content="LKW is a visual artist and cross-disciplinary researcher based between Vienna and Berlin.">
-<meta property="og:title" content="lkw.fyi">
-<meta property="og:description" content="LKW is a visual artist and cross-disciplinary researcher based between Vienna and Berlin.">
+<title>2 ½ stars · lkw.fyi</title>
+<meta name="description" content="interactive website, receipt printer · White Noise, Seoul · 2023. Everything can be rated now: books, restaurants, places, people. And rating systems reward…">
+<link rel="canonical" href="https://lkw.fyi/2-half-stars/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="lkw.fyi">
+<meta property="og:url" content="https://lkw.fyi/2-half-stars/">
+<meta property="og:title" content="2 ½ stars · lkw.fyi">
+<meta property="og:description" content="interactive website, receipt printer · White Noise, Seoul · 2023. Everything can be rated now: books, restaurants, places, people. And rating systems reward…">
+<meta property="og:image" content="https://lkw.fyi/images/2-half-stars/stars_01.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Person",
+   "@id": "https://lkw.fyi/#person",
+   "name": "Lea Kristin Würtenberger",
+   "alternateName": [
+    "LKW",
+    "Lea Würtenberger",
+    "Lea Kristin Wuertenberger",
+    "Lea Wuertenberger"
+   ],
+   "url": "https://lkw.fyi/",
+   "image": "https://lkw.fyi/images/lkw.jpg",
+   "jobTitle": "Visual artist and cross-disciplinary researcher",
+   "sameAs": [
+    "https://www.instagram.com/aka.lkw/"
+   ]
+  },
+  {
+   "@type": "CreativeWork",
+   "@id": "https://lkw.fyi/2-half-stars/#work",
+   "name": "2 ½ stars",
+   "url": "https://lkw.fyi/2-half-stars/",
+   "description": "Everything can be rated now: books, restaurants, places, people. And rating systems reward extremes: five stars or one, rave or rant. 2½ Stars asked visitors to remember the last time something recommended to them turned out to be exactly mediocre. They entered their verdict on a mobile website…",
+   "creator": {
+    "@id": "https://lkw.fyi/#person"
+   },
+   "image": "https://lkw.fyi/images/2-half-stars/stars_01.jpg",
+   "genre": "interactive website, receipt printer",
+   "dateCreated": "2023"
+  }
+ ]
+}
+</script>
 <link rel="icon" type="image/png" href="/favicon.png?v=2">
 <link rel="stylesheet" href="/styles/menu.css">
 <link rel="stylesheet" href="/styles/site-header.css">
+<link rel="stylesheet" href="/styles/theme.css">
+<script src="/theme.js"></script>
 <style>
   html, body {
     height: 100%;
@@ -72,7 +117,7 @@
     width: 3.4rem;
     height: 3.4rem;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.88);
+    background: var(--panel-bg);
     border: none;
     display: flex;
     align-items: center;
@@ -80,12 +125,12 @@
     font-family: Arial, Helvetica, sans-serif;
     font-size: 1.7rem;
     line-height: 1;
-    color: #000000;
+    color: var(--page-fg);
     cursor: pointer;
     transition: transform 0.2s ease, background 0.2s ease;
   }
   .carousel-arrow:hover {
-    background: #ffffff;
+    background: var(--panel-hover);
     transform: translateY(-50%) scale(1.08);
   }
   #carouselPrev { left: 1.2vw; right: auto; }
@@ -117,23 +162,37 @@
     right: 0;
     bottom: 0;
     z-index: 800;
-    background: #ffffff;
-    border-top: 2px solid #000000;
+    background: var(--bg);
+    background-image: var(--texture);
+    background-attachment: fixed;
+    /* glowing top line, matching the header's bottom line */
+    border-top: 2px solid var(--glow);
+    box-shadow:
+      0 0 6px var(--glow),
+      0 0 22px color-mix(in srgb, var(--glow) 45%, transparent);
     box-sizing: border-box;
+    /* title + media line on the left, description beside them, both
+       starting on the same top line */
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    align-items: start;
+    gap: 2vmin 5vmin;
+    padding: 2.8vmin 5vmin 2.5vmin;
+  }
+  .project-head {
     display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 3vmin;
-    padding: 2.5vmin 5vmin;
+    flex-direction: column;
+    gap: 0.9em;
+    min-width: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: clamp(0.85rem, 1.1vw, 1.05rem);
   }
   .project-desc {
-    flex: 1 1 0;
     min-width: 0;
-    max-width: calc(50% - 1.5vmin);
     font-family: Arial, Helvetica, sans-serif;
     font-size: clamp(0.85rem, 1.1vw, 1.05rem);
     line-height: 1.5;
-    color: #000000;
+    color: var(--page-fg);
   }
   .project-desc p {
     margin: 0 0 0.9em;
@@ -149,9 +208,35 @@
     font-weight: 900;
     font-size: inherit;
   }
-  /* the material/date line above the paragraph text. */
+  /* --- media line: the material/venue/date line above the text, in the
+     same monospace as the front page's reel labels, led by a small flag
+     in the glow colour */
   .project-desc-meta {
-    font-style: italic;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.86em;
+    letter-spacing: 0.02em;
+    line-height: 1.45;
+    color: color-mix(in srgb, var(--page-fg) 72%, transparent);
+    margin: 0;
+    /* wrapped lines line up after the flag */
+    padding-left: 1.15em;
+    text-indent: -1.15em;
+  }
+  .project-desc-meta::before {
+    content: "";
+    display: inline-block;
+    width: 0.55em;
+    height: 0.55em;
+    margin-right: 0.6em;
+    border-radius: 1px;
+    vertical-align: 0.08em;
+    background: var(--glow);
+    box-shadow: 0 0 6px var(--glow);
+  }
+  /* folded: the last lines fade out instead of being cut through */
+  .project-desc-inner.folded {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 3em), transparent);
+            mask-image: linear-gradient(to bottom, #000 calc(100% - 3em), transparent);
   }
   /* folded to roughly a paragraph's height by default so it doesn't eat
      into the slideshow above it - expanding grows the bar upward, since
@@ -186,7 +271,7 @@
     flex: 0 0 8px;
     width: 8px;
     border-radius: 4px;
-    background: rgba(0, 0, 0, 0.12);
+    background: var(--track);
     cursor: pointer;
   }
   .project-desc-thumb {
@@ -196,7 +281,7 @@
     width: 100%;
     height: 100%;
     border-radius: 4px;
-    background: #000000;
+    background: var(--thumb);
   }
   .project-desc-toggle {
     display: none;
@@ -204,33 +289,41 @@
     padding: 0;
     border: none;
     background: none;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: inherit;
-    color: #000000;
-    text-decoration: underline;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.86em;
+    letter-spacing: 0.02em;
+    color: color-mix(in srgb, var(--page-fg) 72%, transparent);
+    text-decoration: none;
     cursor: pointer;
+  }
+  .project-desc-toggle::before {
+    content: "+ ";
+  }
+  .project-desc-toggle[aria-expanded="true"]::before {
+    content: "\2212  ";
+  }
+  .project-desc-toggle:hover {
+    color: var(--page-fg);
+    text-shadow: 0 0 8px var(--glow);
   }
   .project-title {
     flex: 0 1 auto;
     min-width: 0;
-    max-width: calc(50% - 1.5vmin);
-    text-align: right;
+    text-align: left;
     font-family: Arial, Helvetica, sans-serif;
     font-weight: 400;
     text-transform: lowercase;
-    color: #000000;
-    font-size: clamp(1.6rem, 4.2vw, 3rem);
-    line-height: 1.05;
+    color: var(--page-fg);
+    font-size: clamp(1.6rem, 3.6vw, 2.9rem);
+    line-height: 1;
     letter-spacing: -0.01em;
     text-wrap: balance;
   }
 
   @media (orientation: portrait) {
-    /* description stays left-aligned, above the title, which stays
-       right-aligned - same alignment as landscape, just stacked. */
+    /* stacked: title and media line, then the description */
     .project-bottom {
-      flex-direction: column;
-      align-items: stretch;
+      grid-template-columns: minmax(0, 1fr);
       gap: 0.8em;
     }
     .project-desc {
@@ -239,7 +332,7 @@
     }
     .project-title {
       max-width: none;
-      text-align: right;
+      text-align: left;
     }
     /* the slideshow turns vertical - cards stack going up/down instead of
        side to side (script switches the track to a column and sizes
@@ -305,13 +398,18 @@
 <img id="cornerlogo" data-random-logo="true" alt="back to home">
 
 <header class="site-header">
+  <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="light mode"></button>
   <nav class="menu">
+    <a href="/" data-page="home">home</a>
     <a href="/work/" data-page="work">index</a>
     <a href="/about/" data-page="about">about</a>
     <a href="mailto:aka@lkw.fyi" data-page="contact">e-mail</a>
     <a href="https://www.instagram.com/aka.lkw/" target="_blank" rel="noopener noreferrer" class="ig-link" aria-label="Instagram">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.3" cy="6.7" r="0.9" fill="currentColor"/></svg>
     </a>
+    <button type="button" class="sound-toggle" id="soundToggle" aria-pressed="true" aria-label="sound on">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path class="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
   </nav>
 </header>
 
@@ -324,10 +422,13 @@
 </div>
 
 <div class="project-bottom" id="projectBottom">
+  <div class="project-head">
+    <div class="project-title">2 ½ stars</div>
+    <p class="project-desc-meta">interactive website, receipt printer · White Noise, Seoul · 2023</p>
+  </div>
   <div class="project-desc" id="projectDesc">
     <div class="project-desc-scroll-wrap" id="projectDescScrollWrap">
       <div class="project-desc-inner" id="projectDescInner">
-        <p class="project-desc-meta">interactive website, receipt printer · White Noise, Seoul · 2023</p>
         <p>Everything can be rated now: books, restaurants, places, people. And rating systems reward extremes: five stars or one, rave or rant. <strong>2½ Stars</strong> asked visitors to remember the last time something recommended to them turned out to be exactly mediocre. They entered their verdict on a mobile website, and it was printed automatically and anonymously on a receipt printer in the gallery. Over the course of the exhibition, the receipts piled up into an archive of shared indifference, a small monument to the middle of the scale.</p>
       </div>
       <div class="project-desc-track" id="projectDescTrack">
@@ -336,11 +437,11 @@
     </div>
     <button type="button" class="project-desc-toggle" id="projectDescToggle" aria-expanded="false">more</button>
   </div>
-  <div class="project-title">2 ½ stars</div>
 </div>
 
 <script src="/bounce.js"></script>
 <script src="/menu.js"></script>
+<script src="/sfx.js"></script>
 <script src="/corner-logo.js"></script>
 <script>
   (function () {
@@ -452,10 +553,12 @@
       if (fullPx > foldedPx + 4) {
         toggle.style.display = "block";
         inner.style.maxHeight = (expanded ? Math.min(fullPx, expandedPx) : foldedPx) + "px";
+        inner.classList.toggle("folded", !expanded);
       } else {
         toggle.style.display = "none";
         expanded = false;
         inner.style.maxHeight = "none";
+        inner.classList.remove("folded");
       }
       updateScrollbar();
     }
@@ -463,6 +566,7 @@
     toggle.addEventListener("click", function () {
       expanded = !expanded;
       inner.style.maxHeight = (expanded ? Math.min(fullPx, expandedPx) : foldedPx) + "px";
+      inner.classList.toggle("folded", !expanded);
       toggle.textContent = expanded ? "less" : "more";
       toggle.setAttribute("aria-expanded", expanded ? "true" : "false");
       // give the max-height transition time to settle before reading the
@@ -640,14 +744,15 @@
         : "translateX(" + (-pos) + "px)";
     }
 
+    var PROJECT_NAME = ((document.querySelector(".project-title") || {}).textContent || "").replace(/\u00a0/g, " ").trim();
     function buildItems() {
       for (var r = 0; r < REPEATS; r++) {
-        IMAGES.forEach(function (name) {
+        IMAGES.forEach(function (name, index) {
           var item = document.createElement("div");
           item.className = "carousel-item";
           var img = document.createElement("img");
           img.src = IMAGE_DIR + name;
-          img.alt = name.replace(/\.[^.]+$/, "");
+          img.alt = PROJECT_NAME + ", image " + (index + 1);
           img.addEventListener("load", queueRemeasure);
           item.appendChild(img);
           track.appendChild(item);

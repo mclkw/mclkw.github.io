@@ -1,0 +1,175 @@
+/* shared site theme (front page, index, about): a textured dark mode -
+   fine film grain over a faint vignette - and a pale grey light mode,
+   switched by the toggle at the top left of the header and remembered per
+   visitor (see /theme.js). also the shared header: grey menu that glows
+   in the current --glow colour only on hover, a glowing bottom line, the
+   light/dark switch and the sound toggle. --glow is set per page: by the
+   slot machine on the front page, from the bouncing logo's colour
+   elsewhere. */
+:root {
+  --bg: #0b0b0d;
+  --fg: #f2f2f2;
+  --page-fg: #e9e9ec;
+  --menu-fg: #8d8d94;
+  --glow: #b15cff;
+  --track: rgba(255,255,255,0.14);
+  --thumb: #e9e9ec;
+  /* small floating controls (e.g. the project pages' carousel arrows) */
+  --panel-bg: rgba(20,20,24,0.85);
+  --panel-hover: #24242a;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --vignette: radial-gradient(ellipse at 50% 40%, #17171b 0%, #0b0b0d 60%, #050506 100%);
+  --texture: var(--grain), var(--vignette);
+}
+:root[data-theme="light"] {
+  --bg: #e6e6e9;
+  --fg: #15161a;
+  --page-fg: #000000;
+  --menu-fg: #77777f;
+  --track: rgba(0,0,0,0.12);
+  --thumb: #000000;
+  --panel-bg: rgba(255,255,255,0.88);
+  --panel-hover: #ffffff;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --vignette: radial-gradient(ellipse at 50% 40%, #f3f3f5 0%, #e6e6e9 60%, #d6d6db 100%);
+  --texture: var(--grain), var(--vignette);
+}
+html, body {
+  background: var(--bg);
+  background-image: var(--texture);
+  background-attachment: fixed;
+  color: var(--page-fg);
+}
+
+/* neon header: glowing bottom line; menu text and icons plain grey,
+   lighting up with a glow in the current colour only on hover. the
+   current page's link stays bold (site-header.css) in the full text
+   colour. !important: menu.js sets an inline colour on the active and
+   clicked links */
+.site-header {
+  background: var(--bg);
+  background-image: var(--texture);
+  background-attachment: fixed;
+  border-bottom-color: var(--glow);
+  box-shadow:
+    0 0 6px var(--glow),
+    0 0 22px color-mix(in srgb, var(--glow) 45%, transparent);
+}
+/* the glow colour only fades once the page is up (theme.js adds
+   .glow-anim), so a page whose glow is set on load starts in its colour
+   instead of fading in from the default */
+:root.glow-anim .site-header {
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+.site-header .menu a,
+.site-header .ig-link {
+  color: var(--menu-fg) !important;
+  text-shadow: none !important;
+  transition: color 0.25s ease, text-shadow 0.25s ease;
+}
+.site-header .menu a.active {
+  color: var(--fg) !important;
+}
+.site-header .menu a:hover,
+.site-header .menu a.touch-hover {
+  color: var(--fg) !important;
+  text-shadow:
+    0 0 4px color-mix(in srgb, var(--glow) 80%, transparent),
+    0 0 10px var(--glow),
+    0 0 24px var(--glow) !important;
+}
+.site-header .ig-link svg,
+.sound-toggle svg {
+  transition: transform 0.2s ease, filter 0.25s ease;
+}
+.site-header .ig-link:hover,
+.sound-toggle:hover {
+  color: var(--fg) !important;
+}
+.site-header .ig-link:hover svg,
+.sound-toggle:hover svg {
+  filter: drop-shadow(0 0 4px var(--glow)) drop-shadow(0 0 8px var(--glow));
+}
+/* sound on/off toggle, styled like the instagram icon beside it */
+.sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--menu-fg);
+  font-size: clamp(0.95rem, 1.6vw, 1.35rem);
+  line-height: 0;
+  cursor: pointer;
+}
+.sound-toggle svg {
+  display: block;
+  width: 1.2em;
+  height: 1.2em;
+}
+.sound-toggle:hover svg {
+  transform: scale(1.15);
+}
+.sound-toggle .mute { display: none; }
+.sound-toggle.off .waves { display: none; }
+.sound-toggle.off .mute { display: inline; }
+.sound-toggle.off svg { opacity: 0.6; }
+/* light/dark switch at the far left of the header line: a small pill
+   with a sliding knob, grey like the menu, glowing on hover */
+.theme-toggle {
+  position: relative;
+  margin-right: auto;
+  width: 34px;
+  height: 18px;
+  padding: 0;
+  border: 1.5px solid var(--menu-fg);
+  border-radius: 999px;
+  background: none;
+  cursor: pointer;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.theme-toggle::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--menu-fg);
+  transition: transform 0.3s cubic-bezier(.22,1,.36,1), background 0.25s ease, box-shadow 0.25s ease;
+}
+:root[data-theme="light"] .theme-toggle::after {
+  transform: translateX(16px);
+}
+.theme-toggle:hover {
+  border-color: var(--glow);
+  box-shadow: 0 0 8px var(--glow);
+}
+.theme-toggle:hover::after {
+  background: var(--glow);
+  box-shadow: 0 0 8px var(--glow);
+}
+.theme-toggle:focus-visible,
+.sound-toggle:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 3px;
+}
+
+/* static bottom-right labels (e.g. "things I like") in the theme's text colour */
+.corner-title {
+  color: var(--page-fg);
+}
+/* bottom-right corner menus (index filter etc.) in the theme's text colour */
+.corner-menu a,
+.corner-menu a:hover,
+.corner-menu a.touch-hover,
+.corner-menu a.active {
+  color: var(--page-fg) !important;
+}
+.corner-menu a:hover,
+.corner-menu a.touch-hover {
+  text-shadow:
+    0 0 4px color-mix(in srgb, var(--glow) 70%, transparent),
+    0 0 14px var(--glow);
+}
