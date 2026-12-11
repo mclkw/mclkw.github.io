@@ -420,19 +420,26 @@
       "publication": "#ff1a3c",
       "prototype": "#ffe600",
       "stage": "#39ff14",
-      "game": "#ff6a00",
-      "public affection": "#8b5cf6"
+      "slot game installation": "#ff6a00",
+      "public affection": "#8b5cf6",
+      "exhibition": "#38bdf8",
+      "mixed media installation": "#c0844f"
     };
     // category matches the front page's collage exactly (art = visual,
     // other = applied, research = research) - same per-project assignment,
     // just reused here for the filter menu below instead of recomputed.
     var WORKS = [
+      { title: "giving up the ghost", href: "/giving-up-the-ghost/", date: 2026.11, labels: ["exhibition"], category: "art" },
+      // no dates given yet - these sort values just place them right under
+      // giving up the ghost (dates are only used for ordering, never shown)
+      { title: "triptych", href: "/triptych/", date: 2026.105, labels: ["mixed media installation"], category: "art" },
+      { title: "last seen online", href: "/last-seen-online/", date: 2026.104, labels: ["sculpture"], category: "art" },
       { title: "commoning grief", href: "/commoning-grief/", date: 2025.02, labels: ["research project", "publication"], category: "research" },
       { title: "steel on canvas", href: "/steel-on-canvas/", date: 2024.10, labels: ["sculpture"], category: "art" },
       { title: "inflatable carry-on", href: "/inflatable-carry-on/", date: 2026.06, labels: ["prototype"], category: "art" },
       { title: "pigeon oracle", href: "/pigeon-oracle/", date: 2024.12, labels: ["public affection", "sculpture"], category: "art" },
       { title: "posthuman fragments", href: "/posthuman-fragments/", date: 2022.03, labels: ["costume"], category: "other" },
-      { title: "unknown return to player", href: "/unknown-return-to-player/", date: 2026.07, labels: ["game", "sculpture"], category: "art" },
+      { title: "unknown return to player", href: "/unknown-return-to-player/", date: 2026.07, labels: ["slot game installation"], category: "art" },
       { title: "masks for istanbul ghetto club", href: "/masks-for-istanbul-ghetto-club/", date: 2025.10, labels: ["costume"], category: "other" },
       { title: "one day all dreams", href: "/one-day-all-dreams/", date: 2021.11, labels: ["performance", "costume"], category: "art" },
       { title: "amateur home making", href: "/amateur-home-making/", date: 2026.06, labels: ["publication", "public affection"], category: "research" },
