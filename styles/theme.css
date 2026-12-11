@@ -25,9 +25,12 @@
   --grid-minor: rgba(255,255,255,0.018);
   /* horizontal chrome: bright and dark reflections along a thin rule */
   --chrome-line: linear-gradient(90deg, #5c5e65 0%, #f4f4f6 12%, #8e9198 26%, #ffffff 41%, #4a4c52 55%, #d7d9de 70%, #7d8087 84%, #f2f2f4 100%);
+  /* thin grey interface rule (header, project text bar) */
+  --ui-line: rgba(255,255,255,0.16);
 }
 :root[data-theme="light"] {
   --bg: #e6e6e9;
+  --ui-line: rgba(0,0,0,0.16);
   --fg: #15161a;
   --page-fg: #000000;
   --menu-fg: #77777f;
@@ -68,7 +71,7 @@ body.td-grid,
   background-attachment: fixed;
 }
 
-/* header: chrome bottom line; menu text and icons plain grey, turning
+/* header: thin grey interface line at the bottom; menu text and icons plain grey, turning
    to the full text colour on hover. the
    current page's link stays bold (site-header.css) in the full text
    colour. !important: menu.js sets an inline colour on the active and
@@ -77,16 +80,15 @@ body.td-grid,
   background: var(--bg);
   background-image: var(--texture);
   background-attachment: fixed;
-  /* a thin polished-chrome line instead of a neon glow */
-  border-bottom: 2px solid;
-  border-image: var(--chrome-line) 1;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+  border-bottom: 1px solid var(--ui-line);
+  border-image: none;
+  box-shadow: none;
 }
-/* the project pages' text bar gets the same chrome line on top */
+/* the project pages' text bar gets the same line on top */
 html .project-bottom {
-  border-top: 2px solid;
-  border-image: var(--chrome-line) 1;
-  box-shadow: 0 -2px 6px rgba(0,0,0,0.3);
+  border-top: 1px solid var(--ui-line);
+  border-image: none;
+  box-shadow: none;
 }
 .site-header .menu a,
 .site-header .ig-link {

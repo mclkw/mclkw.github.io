@@ -1,8 +1,9 @@
 (function () {
   var IMAGE_DIR = "/images/frontpage/web/";
   var IMAGES = [
-    "Upcycling.png", "Wirbelwind.png", "Wirbelwind2.png",
-    "aesthetics_in_scientific.png", "airbrush.png",
+    // (images without a project page - Upcycling, Wirbelwind, Wirbelwind2,
+    // airbrush - are left out for now)
+    "aesthetics_in_scientific.png",
     "amateur.png", "amateur2.png",
     "an_aesthetics.png",
     "business_cards.png", "business_cards2.png",
@@ -93,7 +94,7 @@
     "/business-cards/": ["cards_01.webp", "cards_02.webp", "cards_03.webp", "cards_04.webp", "cards_05.webp", "cards_06.webp", "cards_07.webp", "cards_08.webp", "cards_09.webp", "cards_10.webp", "cards_11.webp", "cards_12.webp", "cards_13.webp", "cards_14.webp"],
     "/commoning-grief/": ["expired_01.webp", "well_02.webp", "03.webp", "HBD.webp", "bench.webp", "board.webp", "cans.webp", "cat.webp", "death_background.webp", "fallen.webp", "football.webp"],
     "/die-funzel/": ["funzel_01.webp", "funzel_02.webp", "funzel_03.webp", "funzel_04.webp", "funzel_05.webp"],
-    "/epistemic-gamification/": ["epistemic_gamification.webp"],
+    "/epistemic-gamification/": ["01.webp", "02.webp", "03.webp"],
     "/i-think-i-found-my-practice/": ["Practice_01.webp", "Practice_02.webp", "Practice_03.webp"],
     "/inflatable-carry-on/": ["carry_01.webp", "carry_02.webp", "carry_03.webp", "carry_04.webp", "carry_05.webp", "carry_06.webp", "carry_07.webp"],
     "/live-from-earth/": ["stage1.webp", "stage2.webp", "stage3.webp", "stage6.webp", "stage7.webp", "stage8.webp", "stage9.webp", "stage10.webp"],
@@ -698,22 +699,30 @@
     el.style.top = y + "px";
     el.style.width = w + "px";
     el.style.setProperty("--plate-h", h + "px");
-    fitPlate(el);
+    fitPlates();
   }
-  // the lettering stays inside the coloured display: measured at full size,
-  // then scaled down if it would run into the rounded ends
-  function fitPlate(el) {
-    if (!el || el.classList.contains("hidden")) return;
-    var inner = el.firstElementChild;
-    if (!inner) return;
-    el.style.setProperty("--plate-fit", "1");
-    var h = el.offsetHeight, avail = el.offsetWidth - h * 0.6;
-    var fs = parseFloat(getComputedStyle(inner).fontSize) || 0;
-    var need = fs * 0.3;   // the gap between label and value
-    for (var i = 0; i < inner.children.length; i++) need += inner.children[i].offsetWidth;
-    // italic lettering leans out past its box a little
-    need *= 1.06;
-    if (need > avail && need > 0) el.style.setProperty("--plate-fit", (avail / need).toFixed(3));
+  // the lettering stays inside the coloured displays: measured at full size,
+  // then scaled down if it would run into the rounded ends - both displays
+  // by the same amount, so their lettering is always the same size
+  function fitPlates() {
+    var els = [document.getElementById("plateSpins"), document.getElementById("plateSeen")];
+    var fit = 1;
+    els.forEach(function (el) {
+      if (el) el.style.setProperty("--plate-fit", "1");
+    });
+    els.forEach(function (el) {
+      if (!el || el.classList.contains("hidden") || !el.firstElementChild) return;
+      var inner = el.firstElementChild;
+      var h = el.offsetHeight, avail = el.offsetWidth - h * 0.6;
+      var fs = parseFloat(getComputedStyle(inner).fontSize) || 0;
+      var need = fs * 0.3;   // the gap between label and value
+      for (var i = 0; i < inner.children.length; i++) need += inner.children[i].offsetWidth;
+      need *= 1.06;   // italic lettering leans out past its box a little
+      if (need > avail && need > 0) fit = Math.min(fit, avail / need);
+    });
+    els.forEach(function (el) {
+      if (el) el.style.setProperty("--plate-fit", fit.toFixed(3));
+    });
   }
 
 
@@ -1193,8 +1202,7 @@
   function renderStats() {
     setText(plateSpins, String(stats.spins));
     setText(plateSeen, stats.seen.length + "/" + TOTAL_IMAGES);
-    fitPlate(document.getElementById("plateSpins"));
-    fitPlate(document.getElementById("plateSeen"));
+    fitPlates();
   }
   // called from the spin loop: one tile past the middle, and frame time
   var lastRender = 0;

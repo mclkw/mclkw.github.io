@@ -2,3 +2,8 @@
 # the site uses the smaller web versions next to them
 *-original.mp4
 *-original.mov
+# unedited originals kept locally only (e.g. showing the full name, which
+# is covered in the published copies)
+*-original.heic
+*-original.png
+*-original.jpg

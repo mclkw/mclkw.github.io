@@ -451,7 +451,7 @@
   /* --- chrome display plates (total spins / seen), set into the cabinet
      either side of the badge and made like it: a polished chrome rim, an
      inset in the current logo colour, and chrome lettering in arial
-     black italic. size comes from slots.js (--plate-h). */
+     black italic, lowercase. size comes from slots.js (--plate-h). */
   /* no chrome rim of its own: the grille slats curve around each display,
      so it sits set into them (slots.js sizes and places it) */
   .plate {
@@ -493,8 +493,13 @@
   .plate-value {
     font-family: "Arial Black", Arial, sans-serif;
     font-style: italic;
-    text-transform: uppercase;
+    text-transform: lowercase;
     line-height: 1;
+    /* italic letters lean out past their box on the right, and the chrome
+       fill (clipped to the text) only covers the box - so the box is
+       widened by padding and the spacing restored with a negative margin */
+    padding: 0.06em 0.2em 0.06em 0.06em;
+    margin: -0.06em -0.2em -0.06em -0.06em;
     /* chrome lettering, like the badge: bright/dark bands clipped to the
        letters, with a dark edge and a small cast shadow */
     background: linear-gradient(180deg, #ffffff 0%, #ffffff 46%, #c9ccd2 56%, #ffffff 66%, #eef0f2 100%);
@@ -641,7 +646,7 @@
 <header class="site-header">
   <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="light mode"></button>
   <nav class="menu">
-    <a href="/work/" data-page="work">index</a>
+    <a href="/work/" data-page="work">work</a>
     <a href="/about/" data-page="about">about</a>
     <a href="mailto:aka@lkw.fyi" data-page="contact">e-mail</a>
     <a href="https://www.instagram.com/aka.lkw/" target="_blank" rel="noopener noreferrer" class="ig-link" aria-label="Instagram">

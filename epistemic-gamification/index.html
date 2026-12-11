@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://lkw.fyi/epistemic-gamification/">
 <meta property="og:title" content="epistemic gamification · lkw.fyi">
 <meta property="og:description" content="MA thesis in philosophy · 2026 · distinction. Most worries about the internet concern the information we encounter: misinformation, filter bubbles, echo…">
-<meta property="og:image" content="https://lkw.fyi/images/epistemic-gamification/epistemic_gamification.png">
+<meta property="og:image" content="https://lkw.fyi/images/epistemic-gamification/01.png">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
 {
@@ -43,7 +43,7 @@
    "creator": {
     "@id": "https://lkw.fyi/#person"
    },
-   "image": "https://lkw.fyi/images/epistemic-gamification/epistemic_gamification.png",
+   "image": "https://lkw.fyi/images/epistemic-gamification/01.png",
    "genre": "MA thesis in philosophy",
    "dateCreated": "2026"
   }
@@ -228,6 +228,11 @@
     color: var(--page-fg);
     margin: 0;
   }
+  /* an extra sentence under the media line (e.g. a link to related writing) */
+  .project-desc-meta.project-desc-note {
+    margin-top: -0.45em;
+    color: var(--menu-fg);
+  }
   .project-desc-meta .sep {
     color: var(--menu-fg);
     margin: 0 0.08em;
@@ -399,7 +404,7 @@
   <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="light mode"></button>
   <nav class="menu">
     <a href="/" data-page="home">home</a>
-    <a href="/work/" data-page="work">index</a>
+    <a href="/work/" data-page="work">work</a>
     <a href="/about/" data-page="about">about</a>
     <a href="mailto:aka@lkw.fyi" data-page="contact">e-mail</a>
     <a href="https://www.instagram.com/aka.lkw/" target="_blank" rel="noopener noreferrer" class="ig-link" aria-label="Instagram">
@@ -422,7 +427,8 @@
 <div class="project-bottom" id="projectBottom">
   <div class="project-head">
     <div class="project-title">epistemic gamification</div>
-    <p class="project-desc-meta"><span class="sep">/</span>MA thesis in philosophy<span class="sep">/</span>2026<span class="sep">/</span>distinction </p>
+    <p class="project-desc-meta"><span class="sep">/</span>MA thesis in philosophy<span class="sep">/</span>2026<span class="sep">/</span>distinction</p>
+    <p class="project-desc-meta project-desc-note">Some of my writing on related topics can be read in German in <a href="https://www.philomag.de/artikel/das-spielen-laesst-sich-nicht-abschalten" target="_blank" rel="noopener noreferrer">Philosophie Magazin</a>.</p>
   </div>
   <div class="project-desc" id="projectDesc">
     <div class="project-desc-scroll-wrap" id="projectDescScrollWrap">
@@ -631,12 +637,12 @@
     // aspect ratio. every picture in the project's folder is included,
     // edge to edge with no gap between them.
     var IMAGE_DIR = "/images/epistemic-gamification/";
-    var IMAGES_RAW = ["epistemic_gamification.png"];
+    var IMAGES_RAW = ["01.png", "02.jpg", "03.png"];
     // smaller web copies (webp, max 1800px) in IMAGE_DIR + "web/", with
     // each one's pixel size - knowing every image's proportions up front
     // lets the strip be laid out at once, with no jumping as images arrive.
     // regenerate these (and this list) if a project's images change.
-    var IMAGE_WEB = {"epistemic_gamification.png":{"f":"epistemic_gamification.webp","w":1800,"h":1291}};
+    var IMAGE_WEB = {"01.png":{"f":"01.webp","w":1800,"h":1291},"02.jpg":{"f":"02.webp","w":1350,"h":1800},"03.png":{"f":"03.webp","w":1610,"h":1434}};
 
     // images whose name (ignoring its extension) ends in a run of digits
     // sort first, ordered by that number - so "xxx_01.png" comes before
