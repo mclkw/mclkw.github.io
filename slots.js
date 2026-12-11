@@ -456,6 +456,7 @@
   function removeReels() {
     reels.forEach(function (reel) {
       reel.windowEl.remove();
+      reel.tagEl.remove();   // (on phones it lives in the cabinet frame)
     });
   }
   buildReels();
@@ -591,8 +592,7 @@
       // room below for the badge and the cabinet chin, above for the visor
       var cs = chromeSizes();
       outer.style.paddingBottom = (btnH * 0.62 + cs.p + cs.rim + 2 * vmin + 12) + "px";
-      var mpT = mobilePlates();
-      outer.style.paddingTop = (2 * vmin + 28 + Math.max(cs.p, mpT ? mpT.top : 0) + cs.crestH + cs.rim) + "px";
+      outer.style.paddingTop = (2 * vmin + 28 + Math.max(cs.p, frameTop()) + cs.crestH + cs.rim) + "px";
       // and at the sides for the frame and its bulging flanks
       var side = Math.max(4 * vmin, cs.p + cs.rim + 6) + "px";
       outer.style.paddingLeft = side;
@@ -686,6 +686,17 @@
       crestH: Math.max(8, p * 0.75)                           // height of the visor arch
     };
   }
+  // the dark band between the outer frame and the reel frames' tops, where
+  // each reel's path bar (/reel1/project/year) sits: its gap below the outer
+  // frame and its height (on phones, above the displays instead)
+  var LABEL_GAP = 6, LABEL_BAND = 30;
+  // reel top edge -> centre of the outer frame's top
+  function frameTop() {
+    var mp = mobilePlates();
+    if (mp) return mp.top;
+    var cs = chromeSizes();
+    return (cs.bezel + 2.5) / 2 + LABEL_GAP + LABEL_BAND + (cs.rim + 2.5) / 2;
+  }
   var plateGeom = { show: false };
   // depth of the cabinet below the reels (reel bottom edge -> centre of
   // the outer rim): room for the badge's lower half
@@ -704,9 +715,11 @@
     var bw = cs.bezel + 2.5, g = Math.max(7, cs.bezel * 0.8);
     var b = ph / 2 + dpad, a = pw / 2 + dpad;
     // (their name blobs hang below them, into the reel)
-    var th = plateTagH(2 * (b - bw / 2) + 1);
-    return { ph: ph, pw: pw, a: a, b: b, xs: [0.26, 0.74], th: th,
-             top: b + bw / 2 + g + (cs.rim + 2.5) / 2 };
+    // above them, under the outer frame's top edge, a band for the reel
+    // label (/reel1/project/year)
+    var th = plateTagH(2 * (b - bw / 2) + 1), band = 34;
+    return { ph: ph, pw: pw, a: a, b: b, xs: [0.26, 0.74], th: th, g: g, band: band,
+             top: b + bw / 2 + g + band + (cs.rim + 2.5) / 2 };
   }
 
   var mergedSlats = null;                 // lower halves of the display rings
@@ -745,9 +758,19 @@
       var mpR = mobilePlates();
       var topCaps = mpR ? mpR.xs.map(function (f) { return { cx: w * f, a: mpR.a, b: mpR.b }; }) : null;
       reel.windowEl.style.clipPath = 'path("' + reelPath(0, 0, w, h, r, notch, topCaps) + '")';
-      // the reel tag moves down out of the way of the top displays and
-      // the name blobs hanging under them
-      reel.tagEl.style.top = mpR ? (mpR.b + (bezel + 2.5) / 2 + mpR.th + 8) + "px" : "";
+      // the reel label sits in the cabinet, in the dark band between the
+      // outer frame and the reel's frame (on phones: above the displays),
+      // as a fixed path bar as wide as the reel (less a margin), anchored
+      // left - the path grows to the right inside it
+      if (reel.tagEl.parentNode !== machine) machine.appendChild(reel.tagEl);
+      reel.tagEl.classList.add("in-frame");
+      var rx = reel.windowEl.offsetLeft, ry = reel.windowEl.offsetTop;
+      var ringTop = ry - (mpR ? mpR.b : 0) - (bezel + 2.5) / 2;
+      var bandH = mpR ? mpR.g + mpR.band : LABEL_GAP + LABEL_BAND;
+      var inset = 6;
+      reel.tagEl.style.left = (rx + inset) + "px";
+      reel.tagEl.style.width = (w - 2 * inset) + "px";
+      reel.tagEl.style.top = (ringTop - bandH / 2) + "px";
       if (outlines) {
         var g = svgEl("g", { filter: bezelFilter }, outlines);
         var ox = reel.windowEl.offsetLeft, oy = reel.windowEl.offsetTop;
@@ -908,8 +931,7 @@
     cabinetGroup.setAttribute("transform", "translate(" + M + "," + M + ")");
     var p = cs.p, rim = cs.rim, bezel = cs.bezel;
     var R = p + 14;                                           // corner radius
-    var mpC = mobilePlates();
-    var X0 = -p, X1 = W + p, Y0 = -Math.max(p, mpC ? mpC.top : 0);
+    var X0 = -p, X1 = W + p, Y0 = -Math.max(p, frameTop());
     var Y1 = H + cabinetDepth(rim);                           // bottom edge, under the side reels
     var cx = W / 2;
     var crestW = Math.min(W * 0.34, 520), crestH = cs.crestH, k = crestH * 1.6;

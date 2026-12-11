@@ -228,6 +228,25 @@
     white-space: nowrap;
     text-shadow: 0 0 4px var(--tag-shadow);
   }
+  /* phone: in the cabinet's dark band under the outer frame's top edge,
+     centred (slots.js sets left/top) */
+  .reel-tag.in-frame {
+    transform: translateY(-50%);
+    /* a fixed path bar, like a file browser's address field: left-aligned,
+       the path growing to the right as the name appears (cut off with an
+       ellipsis if it's ever too long); a slightly darker inset, a thin
+       line, small corners. slots.js sets its position and width */
+    box-sizing: border-box;
+    height: 22px;
+    justify-content: flex-start;
+    overflow: hidden;
+    padding: 0 8px;
+    border: 1px solid var(--track);
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--bg) 72%, transparent);
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.35);
+    text-shadow: none;
+  }
   .reel-tag b {
     font-weight: 400;
     color: var(--tag-strong);
@@ -235,6 +254,15 @@
   .reel-tag em {
     font-style: normal;
     color: var(--tag-dim);
+  }
+  .reel-tag.in-frame span,
+  .reel-tag.in-frame em {
+    flex-shrink: 0;
+  }
+  .reel-tag.in-frame b {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   /* on a phone held upright there is just one wide reel, so its tag
      keeps the project name - only three narrow reels (phone turned
@@ -261,10 +289,17 @@
     flex: 1 1 0;
     min-width: 0;
     overflow: hidden;
+    /* the working grid of the other pages (like a touchdesigner
+       viewer), darker toward the top/bottom so the drum reads as round */
     background:
-      /* darker toward the top/bottom so the drum reads as round */
       linear-gradient(to bottom, rgba(var(--reel-shade), 0.7), rgba(var(--reel-shade), 0) 30%, rgba(var(--reel-shade), 0) 70%, rgba(var(--reel-shade), 0.7)),
+      linear-gradient(var(--grid-major) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+      linear-gradient(var(--grid-minor) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px),
       var(--reel-bg);
+    background-size: auto, 120px 120px, 120px 120px, 24px 24px, 24px 24px, auto;
+    background-position: 0 0, -1px -1px, -1px -1px, -1px -1px, -1px -1px, 0 0;
   }
   .reel-view {
     position: absolute;

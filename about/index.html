@@ -216,13 +216,15 @@
     grid-template-columns: 6.6em auto;
     margin: 0 0 0.7em;
   }
-  /* the dates: grey arial, figures lined up in their column */
+  /* the dates: grey arial, figures lined up in their column, each in a
+     fixed path field like the work list's tags (field style in
+     theme.css), with a slash in front like a path */
   .about-education .edu-date {
     grid-column: 1;
     grid-row: 1 / span 2;
-    justify-self: start;
+    justify-self: stretch;
     align-self: start;
-    padding-top: 0.12em;
+    margin: 0.05em 0.9em 0 0;
     color: var(--menu-fg);
     font-family: Arial, Helvetica, sans-serif;
     font-weight: 400;

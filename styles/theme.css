@@ -260,3 +260,33 @@ html .project-desc-thumb {
     inset 0 0 0 1px rgba(0,0,0,0.55),
     0 1px 3px rgba(0,0,0,0.45);
 }
+
+/* path fields: the work list's tags and the project pages' media line sit
+   in the same quiet field as the front page's reel path bars - a slightly
+   darker inset, a thin line, small corners (fonts and colours unchanged).
+   the media line spans its column like a path bar; the extra sentence
+   under it on some pages (.project-desc-note) stays plain text */
+html .worklist .tag-path,
+html .about-education .edu-date,
+html .project-desc-meta:not(.project-desc-note) {
+  border: 1px solid var(--track);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.3);
+}
+html .worklist .tag-path {
+  display: inline-block;
+  padding: 0.3em 0.55em;
+}
+html .project-desc-meta:not(.project-desc-note) {
+  box-sizing: border-box;
+  padding: 0.3em 0.6em;
+}
+html .about-education .edu-date {
+  box-sizing: border-box;
+  padding: 0.3em 0.55em;
+  line-height: 1;
+}
+html .about-education .edu-date::before {
+  content: "/";
+}

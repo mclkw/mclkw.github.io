@@ -185,7 +185,7 @@
     display: none;
   }
 
-  /* portrait: the description sits folded to a single line above the
+  /* portrait: the description sits folded to three lines above the
      title list by default (no internal scrolling) with a thin black line
      and arrow beneath it as the unfold control; unfolding shows the full
      text in place, pushing the title list down to start right after it
@@ -197,17 +197,16 @@
       right: 2.5vmin;
       width: auto;
       min-width: 0;
-      /* one clamped line (1.6em, its own line-height) plus the fold
-         button's own space (28px + 0.3em margin) - previously this only
-         left room for the line, so overflow:hidden clipped the arrow off
-         entirely whenever the description was folded closed. */
-      max-height: calc(1.9em + 28px);
+      /* three clamped lines (1.6em each, its own line-height) plus the
+         fold button's own space (28px + 0.3em margin), so overflow:hidden
+         never clips the arrow off while folded */
+      max-height: calc(5.1em + 28px);
       overflow: hidden;
     }
     .approach:not(.expanded) p {
       display: -webkit-box;
-      -webkit-line-clamp: 1;
-      line-clamp: 1;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
       -webkit-box-orient: vertical;
       overflow: hidden;
       margin: 0;
@@ -255,10 +254,10 @@
       transform: translate(-50%, 0) rotate(180deg);
     }
     .worklist-wrap {
-      top: calc(var(--header-h, 60px) + var(--approach-h, calc(1.9em + 28px)) + var(--filter-h, 2.6em) + 7vmin);
+      top: calc(var(--header-h, 60px) + var(--approach-h, calc(5.1em + 28px)) + var(--filter-h, 2.6em) + 7vmin);
       left: 2.5vmin;
       width: calc(100vw - 5vmin);
-      height: calc(100vh - var(--header-h, 60px) - var(--approach-h, calc(1.9em + 28px)) - var(--filter-h, 2.6em) - 10vmin);
+      height: calc(100vh - var(--header-h, 60px) - var(--approach-h, calc(5.1em + 28px)) - var(--filter-h, 2.6em) - 10vmin);
     }
     /* the filter control moves out of the fixed bottom-right corner here
        and sits centered in the flow, between the description and the
@@ -268,7 +267,7 @@
       left: 0;
       right: 0;
       bottom: auto;
-      top: calc(var(--header-h, 60px) + var(--approach-h, calc(1.9em + 28px)) + 5vmin);
+      top: calc(var(--header-h, 60px) + var(--approach-h, calc(5.1em + 28px)) + 5vmin);
       flex-direction: row;
       align-items: baseline;
       justify-content: center;
@@ -309,10 +308,10 @@
   <nav class="worklist" id="worklist"></nav>
 </div>
 
-<div class="approach expanded td-surface" id="approach">
+<div class="approach td-surface" id="approach">
   <p>I prefer work that is nerdy and fun to work that is dogmatically serious, and I choose my media according to the requirements of each project. While I have the longest history with text and textile work, in recent years this has included working with 3D software, game engines, electronics, airbrush, metal and inflatables.</p>
   <p>As the duo <a href="https://publicaffection.xyz" target="_blank" rel="noopener noreferrer">public affection</a>, Franz Siebler and I develop didactic concepts and art in architecture that critically reflect on the rules and potentials of public space in the physical and digital realm.</p>
-  <button type="button" class="approach-fold" id="approachFold" aria-expanded="true" aria-label="fold description">
+  <button type="button" class="approach-fold" id="approachFold" aria-expanded="false" aria-label="unfold description">
     <svg class="chevron" viewBox="0 0 14 14" aria-hidden="true">
       <path d="M4 5 L7 9 L10 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
@@ -369,7 +368,7 @@
   })();
 
   (function () {
-    // portrait only: the description starts folded to one line above the
+    // portrait only: the description starts folded to three lines above the
     // title list. --approach-h always tracks its current live height
     // (folded or unfolded), so the title list sits right below it either
     // way - moving down when unfolded, snapping back up when folded.
@@ -391,6 +390,7 @@
     foldEl.addEventListener("click", function () {
       var expanded = approachEl.classList.toggle("expanded");
       foldEl.setAttribute("aria-expanded", expanded ? "true" : "false");
+      foldEl.setAttribute("aria-label", expanded ? "fold description" : "unfold description");
       updateApproachHeightVar();
     });
   })();
