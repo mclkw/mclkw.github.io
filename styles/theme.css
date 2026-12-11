@@ -133,41 +133,75 @@ html .project-bottom {
 .sound-toggle.off .waves { display: none; }
 .sound-toggle.off .mute { display: inline; }
 .sound-toggle.off svg { opacity: 0.6; }
-/* light/dark switch at the far left of the header line: a small pill
-   with a sliding knob, grey like the menu, glowing on hover */
+/* light/dark switch at the far left of the header line: just text, in
+   the menu's grey and size - "/dark" in dark mode, "/chrome" in light
+   mode - with the same hover as the menu items: arial black in the full
+   text colour, nudged slightly */
 .theme-toggle {
-  position: relative;
   margin-right: auto;
-  width: 34px;
-  height: 18px;
   padding: 0;
-  border: 1.5px solid var(--menu-fg);
-  border-radius: 999px;
+  border: 0;
   background: none;
+  color: var(--menu-fg);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(0.95rem, 1.6vw, 1.35rem);
+  line-height: 1;
   cursor: pointer;
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  transition: color 0.25s ease, transform 0.25s ease;
 }
 .theme-toggle::after {
-  content: "";
-  position: absolute;
-  top: 2px;
-  left: 2px;
+  content: "/dark";
+}
+:root[data-theme="light"] .theme-toggle::after {
+  content: "/chrome";
+}
+.theme-toggle:hover {
+  color: var(--fg);
+  font-family: 'Arial Black', Arial, sans-serif;
+  font-weight: 900;
+  transform: translateX(3px);
+}
+/* volume: a slim slider sliding out left of the speaker icon on hover */
+.sound-ctl {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.sound-ctl .volume {
+  -webkit-appearance: none;
+          appearance: none;
+  width: 0;
+  height: 3px;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--fg) var(--fill, 80%), color-mix(in srgb, var(--menu-fg) 45%, transparent) var(--fill, 80%));
+  cursor: pointer;
+  transition: width 0.25s ease, opacity 0.2s ease;
+}
+.sound-ctl:hover .volume,
+.sound-ctl:focus-within .volume {
+  width: 72px;
+  opacity: 1;
+}
+.sound-ctl .volume::-webkit-slider-thumb {
+  -webkit-appearance: none;
   width: 11px;
   height: 11px;
   border-radius: 50%;
-  background: var(--menu-fg);
-  transition: transform 0.3s cubic-bezier(.22,1,.36,1), background 0.25s ease, box-shadow 0.25s ease;
+  background: var(--fg);
+  border: 0;
 }
-:root[data-theme="light"] .theme-toggle::after {
-  transform: translateX(16px);
+.sound-ctl .volume::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--fg);
+  border: 0;
 }
-.theme-toggle:hover {
-  border-color: var(--glow);
-  box-shadow: 0 0 8px var(--glow);
-}
-.theme-toggle:hover::after {
-  background: var(--glow);
-  box-shadow: 0 0 8px var(--glow);
+@media (hover: none) {
+  .sound-ctl .volume { display: none; }
 }
 .theme-toggle:focus-visible,
 .sound-toggle:focus-visible {

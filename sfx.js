@@ -10,14 +10,37 @@
   var muted = false;
   try { muted = localStorage.getItem("lkw_sound") === "off"; } catch (e) {}
 
+  // overall loudness: the visitor's volume setting (0..1, default 0.8,
+  // set with the slider next to the speaker icon) times a base gain,
+  // through a limiter so the louder mix never clips
+  function volumeSetting() {
+    var v = 0.8;
+    try { var s = localStorage.getItem("lkw_volume"); if (s !== null) v = Math.max(0, Math.min(1, parseFloat(s))); } catch (e) {}
+    return isNaN(v) ? 0.8 : v;
+  }
+  var BASE_GAIN = 1.6;
+  window.addEventListener("lkw-volume", function (e) {
+    if (master) master.gain.value = e.detail * BASE_GAIN;
+  });
+  // iphones mute web audio when the side switch is on silent; asking for
+  // "playback" (safari 16.4+) makes it behave like normal media playback
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+
   function create() {
     if (ac) return ac;
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     ac = new AC();
     master = ac.createGain();
-    master.gain.value = 0.5;
-    master.connect(ac.destination);
+    master.gain.value = volumeSetting() * BASE_GAIN;
+    var limiter = ac.createDynamicsCompressor();
+    limiter.threshold.value = -10;
+    limiter.knee.value = 6;
+    limiter.ratio.value = 12;
+    limiter.attack.value = 0.002;
+    limiter.release.value = 0.12;
+    master.connect(limiter);
+    limiter.connect(ac.destination);
     noiseBuf = ac.createBuffer(1, Math.round(ac.sampleRate * 1), ac.sampleRate);
     var d = noiseBuf.getChannelData(0);
     for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;

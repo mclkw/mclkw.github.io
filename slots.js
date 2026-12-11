@@ -121,6 +121,10 @@
   var REVEAL_FLASH = 1800;    // ms the big images glow before shrinking back (2 slow pulses)
   var LOGO_ASPECT = 491 / 900; // logo images' height / width
 
+  // the reel tiles: small copies (max 640px - a tile shows at ~300px)
+  function tileSrc(name) {
+    return "/images/frontpage/tiles/" + name.replace(/\.png$/i, "").replace(/\.jpe?g$/i, "-jpg") + ".webp";
+  }
   function webpSrc(name) {
     return IMAGE_DIR + name.replace(/\.png$/i, "").replace(/\.jpe?g$/i, "-jpg") + ".webp";
   }
@@ -164,6 +168,22 @@
     var muted = false;
     try { muted = localStorage.getItem("lkw_sound") === "off"; } catch (e) {}
 
+    // overall loudness: the visitor's volume setting (0..1, default 0.8,
+    // set with the slider next to the speaker icon) times a base gain,
+    // through a limiter so the louder mix never clips
+    function volumeSetting() {
+      var v = 0.8;
+      try { var s = localStorage.getItem("lkw_volume"); if (s !== null) v = Math.max(0, Math.min(1, parseFloat(s))); } catch (e) {}
+      return isNaN(v) ? 0.8 : v;
+    }
+    var BASE_GAIN = 1.6;
+    window.addEventListener("lkw-volume", function (e) {
+      if (master) master.gain.value = e.detail * BASE_GAIN;
+    });
+    // iphones mute web audio when the side switch is on silent; asking for
+    // "playback" (safari 16.4+) makes it behave like normal media playback
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+
     function ensure() {
       if (muted) return null;
       if (!ac) {
@@ -171,8 +191,15 @@
         if (!AC) return null;
         ac = new AC();
         master = ac.createGain();
-        master.gain.value = 0.5;
-        master.connect(ac.destination);
+        master.gain.value = volumeSetting() * BASE_GAIN;
+        var limiter = ac.createDynamicsCompressor();
+        limiter.threshold.value = -10;
+        limiter.knee.value = 6;
+        limiter.ratio.value = 12;
+        limiter.attack.value = 0.002;
+        limiter.release.value = 0.12;
+        master.connect(limiter);
+        limiter.connect(ac.destination);
         noiseBuf = ac.createBuffer(1, Math.round(ac.sampleRate * 2), ac.sampleRate);
         var d = noiseBuf.getChannelData(0);
         for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -348,10 +375,16 @@
       if (!LINKS[name]) face.classList.add("nolink");
       face.tabIndex = -1;
       var img = document.createElement("img");
-      img.src = webpSrc(name);
-      img.alt = name.replace(/\.[^.]+$/, "");
+      // the tiles visible at the start (front + its neighbours) load first
+      var k = Math.round(reel.angle / reel.step) % reel.n, dist = Math.min(Math.abs(i - k), reel.n - Math.abs(i - k));
+      if (dist <= 1) img.setAttribute("fetchpriority", "high");
       img.decoding = "async";
       img.draggable = false;
+      // fade in once loaded, instead of popping in
+      img.addEventListener("load", function () { img.classList.add("loaded"); });
+      img.src = tileSrc(name);
+      img.alt = name.replace(/\.[^.]+$/, "");
+      if (img.complete && img.naturalWidth) img.classList.add("loaded");
       face.appendChild(img);
       face.addEventListener("click", function (e) {
         e.preventDefault();
@@ -384,7 +417,7 @@
     reel.tagEl = document.createElement("div");
     reel.tagEl.className = "reel-tag";
     reel.tagEl.setAttribute("aria-hidden", "true");
-    reel.tagEl.innerHTML = "<i></i><span>reel" + (reels.indexOf(reel) + 1) + "</span><em></em><b></b>";
+    reel.tagEl.innerHTML = "<span>reel" + (reels.indexOf(reel) + 1) + "</span><em></em><b></b>";
     reel.tagPosEl = reel.tagEl.querySelector("em");
     reel.tagNameEl = reel.tagEl.querySelector("b");
     reel.windowEl.appendChild(reel.tagEl);

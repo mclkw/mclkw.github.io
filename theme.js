@@ -27,8 +27,39 @@
     if (m && LOGO_GLOWS[m[1]]) root.style.setProperty("--glow", LOGO_GLOWS[m[1]]);
   }
 
+  // volume slider next to the speaker icon: slides out on hover (devices
+  // with a mouse; on touch screens the phone's own volume buttons do this).
+  // the setting is shared by every page's sounds
+  function addVolumeSlider() {
+    var btn = document.getElementById("soundToggle");
+    if (!btn || btn.parentNode.classList.contains("sound-ctl")) return;
+    var wrap = document.createElement("span");
+    wrap.className = "sound-ctl";
+    btn.parentNode.insertBefore(wrap, btn);
+    var slider = document.createElement("input");
+    slider.type = "range";
+    slider.min = "0";
+    slider.max = "1";
+    slider.step = "0.05";
+    slider.className = "volume";
+    slider.setAttribute("aria-label", "volume");
+    var v = 0.8;
+    try { var s = localStorage.getItem("lkw_volume"); if (s !== null) v = parseFloat(s); } catch (e) {}
+    slider.value = String(isNaN(v) ? 0.8 : v);
+    function paint() { slider.style.setProperty("--fill", (slider.value * 100) + "%"); }
+    paint();
+    slider.addEventListener("input", function () {
+      paint();
+      try { localStorage.setItem("lkw_volume", slider.value); } catch (e) {}
+      window.dispatchEvent(new CustomEvent("lkw-volume", { detail: parseFloat(slider.value) }));
+    });
+    wrap.appendChild(slider);
+    wrap.appendChild(btn);
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     glowFromLogo();
+    addVolumeSlider();
     requestAnimationFrame(function () {
       requestAnimationFrame(function () { root.classList.add("glow-anim"); });
     });
@@ -37,7 +68,7 @@
     function sync() {
       var light = root.getAttribute("data-theme") === "light";
       btn.setAttribute("aria-pressed", light ? "true" : "false");
-      btn.setAttribute("aria-label", light ? "dark mode" : "light mode");
+      btn.setAttribute("aria-label", light ? "chrome mode, switch to dark" : "dark mode, switch to chrome");
     }
     btn.addEventListener("click", function () {
       var light = root.getAttribute("data-theme") !== "light";
