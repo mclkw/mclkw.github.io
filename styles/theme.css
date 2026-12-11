@@ -133,33 +133,42 @@ html .project-bottom {
 .sound-toggle.off .waves { display: none; }
 .sound-toggle.off .mute { display: inline; }
 .sound-toggle.off svg { opacity: 0.6; }
-/* light/dark switch at the far left of the header line: just text, in
-   the menu's grey and size - "/dark" in dark mode, "/chrome" in light
-   mode - with the same hover as the menu items: arial black in the full
-   text colour, nudged slightly */
+/* light/dark switch at the far left of the header line: a small light
+   switch - a narrow plate with a rocker that sits up in chrome (light)
+   mode, like a light switched on, and down in dark mode. grey like the
+   menu, the full text colour on hover */
 .theme-toggle {
+  position: relative;
   margin-right: auto;
+  width: 13px;
+  height: 21px;
   padding: 0;
-  border: 0;
+  border: 1.5px solid var(--menu-fg);
+  border-radius: 3px;
   background: none;
-  color: var(--menu-fg);
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: clamp(0.95rem, 1.6vw, 1.35rem);
-  line-height: 1;
   cursor: pointer;
-  transition: color 0.25s ease, transform 0.25s ease;
+  transition: border-color 0.25s ease;
 }
 .theme-toggle::after {
-  content: "/dark";
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 2px;
+  height: 7px;
+  border-radius: 1.5px;
+  background: var(--menu-fg);
+  transform: translateY(7px);
+  transition: transform 0.18s cubic-bezier(.3,1.4,.6,1), background 0.25s ease;
 }
 :root[data-theme="light"] .theme-toggle::after {
-  content: "/chrome";
+  transform: translateY(0);
 }
 .theme-toggle:hover {
-  color: var(--fg);
-  font-family: 'Arial Black', Arial, sans-serif;
-  font-weight: 900;
-  transform: translateX(3px);
+  border-color: var(--fg);
+}
+.theme-toggle:hover::after {
+  background: var(--fg);
 }
 /* volume: a slim slider sliding out left of the speaker icon on hover */
 .sound-ctl {

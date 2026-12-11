@@ -153,6 +153,10 @@
   .worklist .tag {
     color: color-mix(in srgb, var(--tag-color, var(--menu-fg)) 78%, var(--fg));
   }
+  /* the year, always last in the chain, in the plain text colour */
+  .worklist .tag-year {
+    color: color-mix(in srgb, var(--page-fg) 75%, transparent);
+  }
   /* a hovered title brightens its tags a little (keeping their colour) */
   .worklist a:hover .tag,
   .worklist a.touch-hover .tag {
@@ -408,6 +412,29 @@
     // category matches the front page's collage exactly (art = visual,
     // other = applied, research = research) - same per-project assignment,
     // just reused here for the filter menu below instead of recomputed.
+    // each project's year, as on its own page (shown at the end of its tags)
+    var YEARS = {
+     "/2-half-stars/": "2023",
+     "/aesthetics-in-scientific-understanding/": "2021",
+     "/amateur-home-making/": "2026",
+     "/an-aesthetics/": "2022",
+     "/business-cards/": "2023",
+     "/commoning-grief/": "2025",
+     "/die-funzel/": "2017–2021",
+     "/epistemic-gamification/": "2026",
+     "/giving-up-the-ghost/": "2026",
+     "/i-think-i-found-my-practice/": "2026",
+     "/inflatable-carry-on/": "2026",
+     "/last-seen-online/": "2026",
+     "/live-from-earth/": "2021–22",
+     "/masks-for-istanbul-ghetto-club/": "2025",
+     "/one-day-all-dreams/": "2021",
+     "/pigeon-oracle/": "2025",
+     "/posthuman-fragments/": "2022",
+     "/steel-on-canvas/": "2025",
+     "/triptych/": "2026",
+     "/unknown-return-to-player/": "2026"
+    };
     var WORKS = [
       { title: "giving up the ghost", href: "/giving-up-the-ghost/", date: 2026.11, labels: ["exhibition"], category: "art" },
       // both shown in the giving up the ghost exhibition (nov 2026) - the
@@ -465,6 +492,13 @@
         path.appendChild(document.createTextNode("/"));
         path.appendChild(tagEl(label));
       });
+      if (YEARS[work.href]) {
+        path.appendChild(document.createTextNode("/"));
+        var year = document.createElement("span");
+        year.className = "tag-year";
+        year.textContent = YEARS[work.href];
+        path.appendChild(year);
+      }
       wrap.appendChild(path);
       a.appendChild(wrap);
       return a;

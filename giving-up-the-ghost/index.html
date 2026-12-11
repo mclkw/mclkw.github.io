@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://lkw.fyi/giving-up-the-ghost/">
 <meta property="og:title" content="giving up the ghost · lkw.fyi">
 <meta property="og:description" content="exhibition curated with unfinished business collective · durational performance · Leftbank Gallery · 2026. Giving up the Ghost was a durational performance…">
-<meta property="og:image" content="https://lkw.fyi/images/lkw.jpg">
+<meta property="og:image" content="https://lkw.fyi/images/giving-up-the-ghost/01.JPG">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
 {
@@ -43,7 +43,7 @@
    "creator": {
     "@id": "https://lkw.fyi/#person"
    },
-   "image": "https://lkw.fyi/images/lkw.jpg",
+   "image": "https://lkw.fyi/images/giving-up-the-ghost/01.JPG",
    "genre": "durational performance",
    "dateCreated": "2026-11"
   }
@@ -430,7 +430,8 @@
         <p><strong>Giving up the Ghost</strong> was a durational performance that ran continuously for the full length of the exhibition we curated as the art collective unfinished business. For three days, we ran Leftbank Gallery as a working funeral parlour for objects. Visitors brought a deceased object of their own or chose one from our stack and accompanied it through a chain of stations, each staffed by a member of the collective: an intake interview, where a questionnaire asked how the object should be handled - laid out, cremated, buried, shown or covered; a cosmetic station, where it was cleaned and airbrushed; a workshop where it was fit into a casket and documented in its final form.</p>
         <p>The procedure was slow and administrative - the real material of the performance was the conversation it produced. People arrived with a hard drive, an ex-lover’s t-shirt, a tired meme, and were asked to make sense of an ending relationship.</p>
         <p>Around the performance the space held a continuous sound installation, as well as new media and video works, all developed by members and friends of the collective in relation to the theme.</p>
-        <p>Also shown in the exhibition: <a href="/triptych/">triptych</a> and <a href="/last-seen-online/">last seen online</a>.</p>
+        <p>Alongside my own works <a href="/triptych/">triptych</a> and <a href="/last-seen-online/">last seen online</a>, the exhibition showed works by Ronnie Danaher, Noah Destrée, Sophie Hamann, Marlene Lethmayer, Rage and Elias Schulz, with Kokobello and Who I Why as external collaborators.</p>
+        <p>Exhibition photos by Ronnie Danaher.</p>
       </div>
       <div class="project-desc-track" id="projectDescTrack">
         <div class="project-desc-thumb" id="projectDescThumb"></div>
@@ -633,12 +634,12 @@
     // aspect ratio. every picture in the project's folder is included,
     // edge to edge with no gap between them.
     var IMAGE_DIR = "/images/giving-up-the-ghost/";
-    var IMAGES_RAW = [];
+    var IMAGES_RAW = ["01.JPG", "02.JPG", "03.JPG", "04.JPG", "05.JPG", "06.JPG", "07.JPG", "08.JPG", "09.JPG", "10.JPG", "11.JPG", "12.JPG", "13.JPG", "14.JPG", "15.JPG", "16.JPG", "17.JPG"];
     // smaller web copies (webp, max 1800px) in IMAGE_DIR + "web/", with
     // each one's pixel size - knowing every image's proportions up front
     // lets the strip be laid out at once, with no jumping as images arrive.
     // regenerate these (and this list) if a project's images change.
-    var IMAGE_WEB = {};
+    var IMAGE_WEB = {"01.JPG":{"f":"01.webp","w":1337,"h":1783},"02.JPG":{"f":"02.webp","w":1350,"h":1800},"03.JPG":{"f":"03.webp","w":1080,"h":1616},"04.JPG":{"f":"04.webp","w":1080,"h":1616},"05.JPG":{"f":"05.webp","w":1080,"h":1616},"06.JPG":{"f":"06.webp","w":1080,"h":1616},"07.JPG":{"f":"07.webp","w":1800,"h":1202},"08.JPG":{"f":"08.webp","w":1080,"h":1616},"09.JPG":{"f":"09.webp","w":1800,"h":1202},"10.JPG":{"f":"10.webp","w":1202,"h":1800},"11.JPG":{"f":"11.webp","w":1800,"h":1202},"12.JPG":{"f":"12.webp","w":1800,"h":1202},"13.JPG":{"f":"13.webp","w":1800,"h":1202},"14.JPG":{"f":"14.webp","w":1616,"h":1080},"15.JPG":{"f":"15.webp","w":1080,"h":1616},"16.JPG":{"f":"16.webp","w":1800,"h":1202},"17.JPG":{"f":"17.webp","w":1080,"h":1616}};
 
     // images whose name (ignoring its extension) ends in a run of digits
     // sort first, ordered by that number - so "xxx_01.png" comes before

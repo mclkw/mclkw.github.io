@@ -23,7 +23,8 @@
     "unknown_return02.png", "unknown_return04.png", "unknown_return05.png",
     "unknown_return06.png",
     "triptych.png", "triptych2.png", "triptych3.png",
-    "last_seen.png", "last_seen2.png"
+    "last_seen.png", "last_seen2.png",
+    "ghost.png", "ghost2.png"
   ];
   // same image -> subpage table the old collage used (see
   // /old-frontpage/ + collage.js). images without a page aren't clickable.
@@ -71,7 +72,9 @@
     "triptych2.png": "/triptych/",
     "triptych3.png": "/triptych/",
     "last_seen.png": "/last-seen-online/",
-    "last_seen2.png": "/last-seen-online/"
+    "last_seen2.png": "/last-seen-online/",
+    "ghost.png": "/giving-up-the-ghost/",
+    "ghost2.png": "/giving-up-the-ghost/"
   };
 
   // every image of each project page, as smaller webp copies (max 1200px)
@@ -80,6 +83,7 @@
   // what fills a reel once it lands on that project. if a project's images
   // change, these copies + this list need regenerating.
   var PROJECT_IMAGES = {
+    "/giving-up-the-ghost/": ["01.webp", "02.webp", "03.webp", "04.webp", "05.webp", "06.webp", "07.webp", "08.webp", "09.webp", "10.webp", "11.webp", "12.webp", "13.webp", "14.webp", "15.webp", "16.webp", "17.webp"],
     "/last-seen-online/": ["01.webp", "02-poster.webp", "04.webp", "05.webp", "07.webp", "08.webp"],
     "/triptych/": ["00.webp", "01.webp", "02.webp", "04.webp", "06.webp", "07.webp"],
     "/2-half-stars/": ["stars_01.webp", "stars_02.webp", "stars_03.webp"],
@@ -121,6 +125,29 @@
   var REVEAL_FLASH = 1800;    // ms the big images glow before shrinking back (2 slow pulses)
   var LOGO_ASPECT = 491 / 900; // logo images' height / width
 
+  // each project's year, as on its own page (shown in the reel tags)
+  var PROJECT_YEARS = {
+   "/2-half-stars/": "2023",
+   "/aesthetics-in-scientific-understanding/": "2021",
+   "/amateur-home-making/": "2026",
+   "/an-aesthetics/": "2022",
+   "/business-cards/": "2023",
+   "/commoning-grief/": "2025",
+   "/die-funzel/": "2017–2021",
+   "/epistemic-gamification/": "2026",
+   "/giving-up-the-ghost/": "2026",
+   "/i-think-i-found-my-practice/": "2026",
+   "/inflatable-carry-on/": "2026",
+   "/last-seen-online/": "2026",
+   "/live-from-earth/": "2021–22",
+   "/masks-for-istanbul-ghetto-club/": "2025",
+   "/one-day-all-dreams/": "2021",
+   "/pigeon-oracle/": "2025",
+   "/posthuman-fragments/": "2022",
+   "/steel-on-canvas/": "2025",
+   "/triptych/": "2026",
+   "/unknown-return-to-player/": "2026"
+  };
   // the reel tiles: small copies (max 640px - a tile shows at ~300px)
   function tileSrc(name) {
     return "/images/frontpage/tiles/" + name.replace(/\.png$/i, "").replace(/\.jpe?g$/i, "-jpg") + ".webp";
@@ -417,7 +444,7 @@
     reel.tagEl = document.createElement("div");
     reel.tagEl.className = "reel-tag";
     reel.tagEl.setAttribute("aria-hidden", "true");
-    reel.tagEl.innerHTML = "<span>reel" + (reels.indexOf(reel) + 1) + "</span><em></em><b></b>";
+    reel.tagEl.innerHTML = "<span>reel" + (reels.indexOf(reel) + 1) + "</span><b></b><em></em>";
     reel.tagPosEl = reel.tagEl.querySelector("em");
     reel.tagNameEl = reel.tagEl.querySelector("b");
     reel.windowEl.appendChild(reel.tagEl);
@@ -444,9 +471,17 @@
     var fx = ex + dir * Math.sqrt((b + f) * (b + f) - f * f);
     return { fx: fx, tx: ex + (fx - ex) * b / (b + f), ty: by - f * b / (b + f) };
   }
-  function reelPath(x, y, w, h, r, notch) {
-    var d = "M" + (x + r) + "," + y +
-      " H" + (x + w - r) + " A" + r + "," + r + " 0 0 1 " + (x + w) + "," + (y + r) +
+  function reelPath(x, y, w, h, r, notch, topCaps) {
+    var d = "M" + (x + r) + "," + y;
+    // capsule-shaped dips in the top edge (phone displays), left to right
+    (topCaps || []).forEach(function (c) {
+      var cxc = x + c.cx;
+      d += " H" + (cxc - c.a) +
+        " A" + c.b + "," + c.b + " 0 0 0 " + (cxc - c.a + c.b) + "," + (y + c.b) +
+        " H" + (cxc + c.a - c.b) +
+        " A" + c.b + "," + c.b + " 0 0 0 " + (cxc + c.a) + "," + y;
+    });
+    d += " H" + (x + w - r) + " A" + r + "," + r + " 0 0 1 " + (x + w) + "," + (y + r) +
       " V" + (y + h - r) + " A" + r + "," + r + " 0 0 1 " + (x + w - r) + "," + (y + h);
     if (notch && notch.capsule) {
       // a capsule: straight top, round ends - the display's own shape. the
@@ -482,7 +517,8 @@
       // room below for the badge and the cabinet chin, above for the visor
       var cs = chromeSizes();
       outer.style.paddingBottom = (btnH * 0.62 + cs.p + cs.rim + 3 * vmin + 24) + "px";
-      outer.style.paddingTop = (3 * vmin + 28 + cs.p + cs.crestH + cs.rim) + "px";
+      var mpT = mobilePlates();
+      outer.style.paddingTop = (3 * vmin + 28 + Math.max(cs.p, mpT ? mpT.top : 0) + cs.crestH + cs.rim) + "px";
       // and at the sides for the frame and its bulging flanks
       var side = Math.max(4 * vmin, cs.p + cs.rim + 6) + "px";
       outer.style.paddingLeft = side;
@@ -569,6 +605,23 @@
   // depth of the cabinet below the reels (reel bottom edge -> centre of
   // the outer rim): room for the badge's lower half
   function cabinetDepth(rim) { return btnH * 0.5 + rim * 0.3; }
+  // phone held upright (one reel): there's no room beside the badge, so the
+  // two displays sit on the reel's top edge instead, left and right - the
+  // mirror image of the badge at the bottom: half over the edge, the reel
+  // bezel bending down around them, their frames closing above, an even
+  // gap from the cabinet's outer rim. (xs: centres as fractions of the
+  // reel width; top: how far the cabinet's top edge sits above the reel)
+  function mobilePlates() {
+    if (REEL_COUNT !== 1) return null;
+    var cs = chromeSizes();
+    var ph = Math.max(20, Math.min(btnH * 0.24, 28)), pw = ph * 3.7;
+    var dpad = Math.max(3, cs.bezel * 0.35) + (cs.bezel + 2.5) / 2;
+    var bw = cs.bezel + 2.5, g = Math.max(7, cs.bezel * 0.8);
+    var b = ph / 2 + dpad, a = pw / 2 + dpad;
+    return { ph: ph, pw: pw, a: a, b: b, xs: [0.27, 0.73],
+             top: b + bw / 2 + g + (cs.rim + 2.5) / 2 };
+  }
+
   var mergedSlats = null;                 // lower halves of the display rings
   function shapeReels() {
     var cs = chromeSizes();
@@ -602,10 +655,23 @@
       } else if (plateGeom.show) {
         notch = { rx: plateGeom.a, ry: plateGeom.b, capsule: true };
       }
-      reel.windowEl.style.clipPath = 'path("' + reelPath(0, 0, w, h, r, notch) + '")';
+      var mpR = mobilePlates();
+      var topCaps = mpR ? mpR.xs.map(function (f) { return { cx: w * f, a: mpR.a, b: mpR.b }; }) : null;
+      reel.windowEl.style.clipPath = 'path("' + reelPath(0, 0, w, h, r, notch, topCaps) + '")';
+      // the reel tag moves down out of the way of the top displays
+      reel.tagEl.style.top = mpR ? (mpR.b + 6) + "px" : "";
       if (outlines) {
         var g = svgEl("g", { filter: bezelFilter }, outlines);
-        var dAll = reelPath(reel.windowEl.offsetLeft, reel.windowEl.offsetTop, w, h, r, notch);
+        var ox = reel.windowEl.offsetLeft, oy = reel.windowEl.offsetTop;
+        var dAll = reelPath(ox, oy, w, h, r, notch, topCaps);
+        // the top displays' frames close above the edge, as one shape
+        (topCaps || []).forEach(function (c) {
+          var cxc = ox + c.cx;
+          dAll += " M" + (cxc - c.a) + "," + oy +
+            " A" + c.b + "," + c.b + " 0 0 1 " + (cxc - c.a + c.b) + "," + (oy - c.b) +
+            " H" + (cxc + c.a - c.b) +
+            " A" + c.b + "," + c.b + " 0 0 1 " + (cxc + c.a) + "," + oy;
+        });
         if (notch && notch.capsule) {
           // the display ring's lower half is part of the same chrome shape
           if (mergedSlats) dAll += i === 0 ? mergedSlats.left : mergedSlats.right;
@@ -634,7 +700,8 @@
     var W = machine.clientWidth, H = machine.clientHeight;
     var p = cs.p, rim = cs.rim, bezel = cs.bezel;
     var R = p + 14;                                           // corner radius
-    var X0 = -p, X1 = W + p, Y0 = -p;
+    var mpC = mobilePlates();
+    var X0 = -p, X1 = W + p, Y0 = -Math.max(p, mpC ? mpC.top : 0);
     var Y1 = H + cabinetDepth(rim);                           // bottom edge, under the side reels
     var cx = W / 2;
     var crestW = Math.min(W * 0.34, 520), crestH = cs.crestH, k = crestH * 1.6;
@@ -670,6 +737,13 @@
     var pxR = show ? reels[2].windowEl.offsetLeft + reels[2].windowEl.offsetWidth / 2 : 0;
     placePlate(platesEls[0], show, pxL, H, plateGeom.w, plateGeom.h);
     placePlate(platesEls[1], show, pxR, H, plateGeom.w, plateGeom.h);
+    // phone held upright: displays on the reel's top edge, left and right
+    var mp = mobilePlates();
+    if (mp) {
+      var rw = reels[0].windowEl, rx0 = rw.offsetLeft, ry0 = rw.offsetTop, rww = rw.offsetWidth;
+      placePlate(platesEls[0], true, rx0 + rww * mp.xs[0], ry0, mp.pw, mp.ph);
+      placePlate(platesEls[1], true, rx0 + rww * mp.xs[1], ry0, mp.pw, mp.ph);
+    }
     mergedSlats = null;
     if (show) {
       var lower = function (px) {
@@ -1046,20 +1120,14 @@
   // the ones that grow out of the reels after a spin (at most 3 new per
   // spin, and nothing for one seen before) - out of all that can appear:
   // every project image, plus the own image of each tile without a
-  // project page. kept in the browser (localStorage), so it keeps adding
-  // up across visits.
+  // project page. both counts start fresh with every load of the page.
   var TOTAL_IMAGES = Object.keys(PROJECT_IMAGES).reduce(function (n, k) { return n + PROJECT_IMAGES[k].length; }, 0) +
     IMAGES.filter(function (name) { return !LINKS[name]; }).length;
-  var STATS_KEY = "lkw_slots_stats4";
   var stats = { spins: 0, seen: [], spinMs: 0, tiles: 0 };
   var thisSpinMs = 0;
-  try {
-    var saved = JSON.parse(localStorage.getItem(STATS_KEY) || "null");
-    if (saved && typeof saved.spins === "number" && saved.seen) stats = saved;
-  } catch (e) {}
-  function saveStats() {
-    try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (e) {}
-  }
+  // (counts aren't stored - every page load starts at zero)
+  try { localStorage.removeItem("lkw_slots_stats4"); localStorage.removeItem("lkw_slots_stats3"); sessionStorage.removeItem("lkw_slots_stats2"); } catch (e) {}
+  function saveStats() {}
   function setText(el, text) {
     if (el && el.textContent !== text) el.textContent = text;
   }
@@ -1075,14 +1143,14 @@
     var href = LINKS[name];
     return href ? href.replace(/\//g, "") : name.replace(/\.[^.]+$/, "").toLowerCase();
   }
-  // reel tag: tile position on that reel + the landed project
+  // reel tag: /reel1/landed project/its year
   function showTag(reel) {
-    reel.tagPosEl.textContent = pad2(frontIndex(reel) + 1) + "/" + pad2(reel.n);
     reel.tagNameEl.textContent = landedName(reel);
+    reel.tagPosEl.textContent = PROJECT_YEARS[LINKS[reel.names[frontIndex(reel)]]] || "";
   }
   function clearTag(reel) {
-    reel.tagPosEl.textContent = "--/" + pad2(reel.n);
     reel.tagNameEl.textContent = "";
+    reel.tagPosEl.textContent = "";
   }
   // the chrome display plates in the cabinet
   var plateSpins = document.getElementById("plateSpinsValue"),
