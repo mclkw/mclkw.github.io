@@ -533,6 +533,11 @@
       0 1px 0 rgba(255,255,255,0.8),
       0 -1px 0 rgba(0,0,0,0.6);
   }
+  /* phone (one reel, displays on its top edge): the blob hangs below */
+  .plate.tag-below .plate-tag {
+    bottom: auto;
+    top: calc(100% + var(--ring-w, 9px) - 1px);
+  }
   .plate-value {
     font-family: "Arial Black", Arial, sans-serif;
     font-style: italic;
@@ -636,6 +641,28 @@
   }
   .slot-button img.visible {
     opacity: 1;
+  }
+  /* attract mode (slots.js): after 5 s without a press the logo pulses
+     slowly and evenly: it swells a little and lights up with a soft glow
+     in its own colour, then eases back. scaled within the button's own
+     centring transform, so it grows in place */
+  .slot-button.attract {
+    animation: lkw-attract 1.4s ease-in-out infinite alternate;
+  }
+  @keyframes lkw-attract {
+    from {
+      transform: translate(-50%, -50%) scale(1);
+      filter: brightness(1) drop-shadow(0 0 0 transparent) drop-shadow(0 6px 8px rgba(0,0,0,0.55)) drop-shadow(0 1px 1px rgba(0,0,0,0.5));
+    }
+    to {
+      transform: translate(-50%, -50%) scale(1.09);
+      filter: brightness(1.35) drop-shadow(0 0 22px var(--glow)) drop-shadow(0 6px 8px rgba(0,0,0,0.55)) drop-shadow(0 1px 1px rgba(0,0,0,0.5));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .slot-button.attract {
+      animation-duration: 2.4s;
+    }
   }
   .slot-button:hover {
     transform: translate(-50%, -50%) scale(1.04);

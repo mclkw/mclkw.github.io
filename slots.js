@@ -701,9 +701,10 @@
     var dpad = Math.max(3, cs.bezel * 0.35) + (cs.bezel + 2.5) / 2;
     var bw = cs.bezel + 2.5, g = Math.max(7, cs.bezel * 0.8);
     var b = ph / 2 + dpad, a = pw / 2 + dpad;
-    var tagUp = plateTagH(2 * (b - bw / 2) + 1) + 2;
-    return { ph: ph, pw: pw, a: a, b: b, xs: [0.26, 0.74],
-             top: b + bw / 2 + tagUp + g + (cs.rim + 2.5) / 2 };
+    // (their name blobs hang below them, into the reel)
+    var th = plateTagH(2 * (b - bw / 2) + 1);
+    return { ph: ph, pw: pw, a: a, b: b, xs: [0.26, 0.74], th: th,
+             top: b + bw / 2 + g + (cs.rim + 2.5) / 2 };
   }
 
   var mergedSlats = null;                 // lower halves of the display rings
@@ -742,8 +743,9 @@
       var mpR = mobilePlates();
       var topCaps = mpR ? mpR.xs.map(function (f) { return { cx: w * f, a: mpR.a, b: mpR.b }; }) : null;
       reel.windowEl.style.clipPath = 'path("' + reelPath(0, 0, w, h, r, notch, topCaps) + '")';
-      // the reel tag moves down out of the way of the top displays
-      reel.tagEl.style.top = mpR ? (mpR.b + 6) + "px" : "";
+      // the reel tag moves down out of the way of the top displays and
+      // the name blobs hanging under them
+      reel.tagEl.style.top = mpR ? (mpR.b + (bezel + 2.5) / 2 + mpR.th + 8) + "px" : "";
       if (outlines) {
         var g = svgEl("g", { filter: bezelFilter }, outlines);
         var ox = reel.windowEl.offsetLeft, oy = reel.windowEl.offsetTop;
@@ -752,18 +754,20 @@
         // the name blobs: solid chrome swelling out of the rings' tops
         // (drawn on the ring's outer edge line, covering the ring there)
         var blobs = [];
-        function addBlob(cx, y, t) {
-          blobs.push({ fill: tabFill(cx, y, t, bwT + 3), edge: tabEdge(cx, y, t),
+        // flip: mirrored about that line (a blob hanging below a ring)
+        function addBlob(cx, y, t, flip) {
+          blobs.push({ flip: flip, fill: tabFill(cx, y, t, bwT + 3), edge: tabEdge(cx, y, t),
                        x0: cx - t.w / 2 - t.f, x1: cx + t.w / 2 + t.f, y: y,
                        grad: blobGradient("blobGrad" + i + "_" + blobs.length, y, t.h, bezel),
                        body: tabFill(cx, y, t, 0.6),
                        bodyGrad: blobBodyGradient("blobBody" + i + "_" + blobs.length, y, t.h) });
         }
         if (notch && notch.tab) addBlob(ox + w / 2, oy + h - notch.ry - bwT / 2, notch.tab);
-        // the top displays' frames close above the edge, as one shape
+        // the top displays' frames close above the edge, as one shape; on
+        // these the name blob hangs from the ring's bottom, into the reel
         (topCaps || []).forEach(function (c) {
           var cxc = ox + c.cx;
-          addBlob(cxc, oy - c.b - bwT / 2, plateTab(c.a, c.b));
+          addBlob(cxc, oy + c.b - bwT / 2, plateTab(c.a, c.b), oy + c.b);
           dAll += " M" + (cxc + c.a) + "," + oy +
             " A" + c.b + "," + c.b + " 0 0 0 " + (cxc + c.a - c.b) + "," + (oy - c.b) +
             " H" + (cxc - c.a + c.b) +
@@ -771,9 +775,14 @@
         });
         // the blobs' chrome first, with its dark outline continuing the
         // ring's dark edge...
+        function blobLayer(bl, parent) {
+          return bl.flip == null ? parent :
+            svgEl("g", { transform: "translate(0," + (2 * bl.flip) + ") scale(1,-1)" }, parent);
+        }
         blobs.forEach(function (bl) {
-          svgEl("path", { d: bl.fill, class: "chrome-tab", style: "fill: url(#" + bl.grad + ")" }, g);
-          svgEl("path", { d: bl.edge, class: "chrome-blob-edge" }, g);
+          var p = blobLayer(bl, g);
+          svgEl("path", { d: bl.fill, class: "chrome-tab", style: "fill: url(#" + bl.grad + ")" }, p);
+          svgEl("path", { d: bl.edge, class: "chrome-blob-edge" }, p);
         });
         // ...then the ring over them, its stripes fading out softly where
         // they run into a blob (a mask), so one melts into the other; all
@@ -804,8 +813,9 @@
         if (blobs.length) {
           var bodyG = svgEl("g", {}, outlines);
           blobs.forEach(function (bl) {
-            svgEl("path", { d: bl.body, style: "fill: url(#" + bl.bodyGrad + ")" }, bodyG);
-            svgEl("path", { d: bl.edge, class: "chrome-blob-rim" }, bodyG);
+            var p = blobLayer(bl, bodyG);
+            svgEl("path", { d: bl.body, style: "fill: url(#" + bl.bodyGrad + ")" }, p);
+            svgEl("path", { d: bl.edge, class: "chrome-blob-rim" }, p);
           });
         }
       }
@@ -823,6 +833,7 @@
       el.style.setProperty("--ring-w", bw + "px");
       el.style.setProperty("--tag-h", plateTagH(h) + "px");
       el.style.setProperty("--tag-box", plateTagH(h) + "px");
+      el.classList.toggle("tag-below", REEL_COUNT === 1);
     }
     placePlate(el, show, x, y, 2 * (a - bw / 2) + 1, h);
   }
@@ -1261,8 +1272,26 @@
     document.documentElement.style.setProperty("--glow", GLOWS[colorIndex % GLOWS.length]);
   }
 
+  // attract mode, like an arcade cabinet waiting for a player: when the
+  // logo hasn't been pressed for 5 seconds, it starts pulsing slowly and
+  // evenly (the "attract" class, see index.html) until
+  // someone presses it
+  var ATTRACT_AFTER = 5000;
+  var attractWait = null;
+  function stopAttract() {
+    clearTimeout(attractWait);
+    button.classList.remove("attract");
+  }
+  function armAttract() {
+    stopAttract();
+    attractWait = setTimeout(function () {
+      if (state === "idle") button.classList.add("attract");
+    }, ATTRACT_AFTER);
+  }
+
   function start() {
     if (state !== "idle") return;
+    stopAttract();
     state = "spinning";
     var now = performance.now();
     reels.forEach(function (reel, i) {
@@ -1301,6 +1330,7 @@
   function allStopped() {
     state = "idle";
     setButton("start");
+    armAttract();
     machine.classList.remove("is-spinning");
     reels.forEach(showTag);
     recordSpin();
@@ -1384,6 +1414,7 @@
   renderStats();
 
   button.addEventListener("click", function () {
+    stopAttract();
     if (state === "idle") start();
     else if (state === "spinning") stop();
     else return;
@@ -1397,6 +1428,7 @@
 
   layout();
   reels.forEach(function (reel) { markFront(reel); showTag(reel); });
+  armAttract();
   window.addEventListener("resize", layout);
   window.addEventListener("orientationchange", layout);
 
