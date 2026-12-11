@@ -3,8 +3,9 @@
 // industrial style as the front page's slot machine sounds (synthesized
 // with the Web Audio API, no files). shares the front page's on/off choice
 // ("lkw_sound") and wires up the header's speaker toggle if there is one.
-// browsers only allow sound after the visitor has clicked or pressed a key
-// on the page, so it stays silent until then.
+// browsers only allow sound once the visitor has interacted with the site:
+// it starts on page load where that's allowed (e.g. after arriving via a
+// link on this site in chrome), otherwise on the first click, tap or key.
 (function () {
   var ac = null, master = null, noiseBuf = null, lastKnock = 0;
   var muted = false;
@@ -46,14 +47,24 @@
     for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     return ac;
   }
-  // unlock on the first real interaction
+  // start the sound as early as the browser allows: right away on page
+  // load (chrome/edge allow that when the visitor arrived by clicking a
+  // link on this site), otherwise on the first click, tap or key press
   function unlock() {
     if (muted) return;
     var c = create();
-    if (c && c.state === "suspended") c.resume();
+    if (c && c.state === "suspended") {
+      var p = c.resume();
+      if (p && p.catch) p.catch(function () {});
+    }
   }
-  ["pointerdown", "keydown", "touchstart"].forEach(function (ev) {
+  unlock();
+  ["pointerdown", "pointerup", "click", "keydown", "touchstart", "touchend"].forEach(function (ev) {
     window.addEventListener(ev, unlock, { passive: true });
+  });
+  // a tab coming back into view may have had its sound suspended
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && ac && ac.state !== "running") unlock();
   });
 
   function burst(filter, freq, q, vol, len) {
