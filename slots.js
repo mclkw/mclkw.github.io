@@ -472,6 +472,77 @@
     var fx = ex + dir * Math.sqrt((b + f) * (b + f) - f * f);
     return { fx: fx, tx: ex + (fx - ex) * b / (b + f), ty: by - f * b / (b + f) };
   }
+  // a name blob's chrome, top to bottom (y = the ring's outer edge, th =
+  // the blob's height above it): a polished dome - dark rim, a sharp
+  // highlight, softer metal where the name is stamped - and then, where it
+  // lies over the ring, exactly the ring's own stripes (light, dark valley,
+  // grey, white shine...), so the ring runs on through it without a seam
+  function blobGradient(id, y, th, bez) {
+    var old = document.getElementById(id);
+    if (old) old.remove();
+    var bwT = bez + 2.5, yt = y - th, yb = y + bwT + 3, yc = y + bwT / 2;
+    var gr = svgEl("linearGradient", { id: id, gradientUnits: "userSpaceOnUse", x1: 0, y1: yt, x2: 0, y2: yb }, defs);
+    function at(Y) { return Math.max(0, Math.min(1, (Y - yt) / (yb - yt))); }
+    // (darker than they look: the lighting filter lifts broad flat areas)
+    var stops = [
+      [yt, "#2a2c31"], [yt + th * 0.08, "#ffffff"], [yt + th * 0.2, "#c4c7cc"],
+      [yt + th * 0.5, "#878a91"], [yt + th * 0.7, "#9ea1a8"], [yt + th * 0.8, "#34363c"],
+      [yt + th * 0.92, "#8a8d94"], [y, "#b3b6bc"]
+    ];
+    // the ring's stripes, hard-edged like its strokes (outside in, mirrored)
+    var bands = [[0.5, "#c8cbd1"], [0.4, "#e6e8ec"], [0.28, "#3a3c42"], [0.18, "#9a9da4"], [0.075, "#ffffff"]];
+    var prev = "#b3b6bc";
+    bands.forEach(function (bd) {
+      stops.push([yc - bd[0] * bez, prev], [yc - bd[0] * bez, bd[1]]);
+      prev = bd[1];
+    });
+    for (var k = bands.length - 1; k >= 0; k--) {
+      var col = k > 0 ? bands[k - 1][1] : "#c8cbd1";
+      stops.push([yc + bands[k][0] * bez, bands[k][1]], [yc + bands[k][0] * bez, col]);
+    }
+    stops.push([yb, "#c8cbd1"]);
+    stops.forEach(function (st) {
+      svgEl("stop", { offset: at(st[0]).toFixed(4), "stop-color": st[1] }, gr);
+    });
+    return id;
+  }
+  // the blob's body (above the ring), top to bottom: the bright rim, a
+  // sharp highlight, mid chrome where the name is stamped, a dark
+  // reflection band, and light again where it meets the ring's lit top
+  function blobBodyGradient(id, y, th) {
+    var old = document.getElementById(id);
+    if (old) old.remove();
+    var gr = svgEl("linearGradient", { id: id, gradientUnits: "userSpaceOnUse", x1: 0, y1: y - th, x2: 0, y2: y }, defs);
+    [[0, "#d9dbe0"], [0.1, "#ffffff"], [0.24, "#e9ebee"], [0.42, "#a4a7ae"], [0.6, "#8a8d94"],
+     [0.74, "#4a4d54"], [0.84, "#2a2c31"], [0.94, "#bfc2c8"], [1, "#eef0f2"]].forEach(function (st) {
+      svgEl("stop", { offset: st[0], "stop-color": st[1] }, gr);
+    });
+    return id;
+  }
+  // the outline of a display's name blob, running right to left along the
+  // ring's outer edge (y): it swells up out of the ring through wide concave
+  // fillets into a rounded mass. t = { w: width, h: height above y, f: fillet }
+  function tabRL(cx, y, t) {
+    var xR = cx + t.w / 2, xL = cx - t.w / 2, f = t.f, rc = t.rc || t.h / 2, top = y - t.h;
+    return " H" + (xR + f) +
+      " A" + f + "," + f + " 0 0 1 " + xR + "," + (y - f) +
+      " V" + (top + rc) +
+      " A" + rc + "," + rc + " 0 0 0 " + (xR - rc) + "," + top +
+      " H" + (xL + rc) +
+      " A" + rc + "," + rc + " 0 0 0 " + xL + "," + (top + rc) +
+      " V" + (y - f) +
+      " A" + f + "," + f + " 0 0 1 " + (xL - f) + "," + y;
+  }
+  // the blob as a filled area, reaching down over the ring's top (and under
+  // the display, which covers its lower edge)
+  function tabFill(cx, y, t, below) {
+    return "M" + (cx + t.w / 2 + t.f) + "," + (y + below) + " V" + y + tabRL(cx, y, t) +
+      " V" + (y + below) + " Z";
+  }
+  // just the blob's contour above the ring (for its dark edge line)
+  function tabEdge(cx, y, t) {
+    return "M" + (cx + t.w / 2 + t.f + 1) + "," + y + tabRL(cx, y, t) + " H" + (cx - t.w / 2 - t.f - 1);
+  }
   function reelPath(x, y, w, h, r, notch, topCaps) {
     var d = "M" + (x + r) + "," + y;
     // capsule-shaped dips in the top edge (phone displays), left to right
@@ -586,6 +657,17 @@
    [0.64, "#c8cbd1"], [0.82, "#8b8e96"], [1, "#f3f3f5"]].forEach(function (st) {
     svgEl("stop", { offset: st[0], "stop-color": st[1] }, g1);
   });
+  // the name blobs' chrome: reflection bands like the ring's, kept darker
+  // since the lighting filter brightens broad flat areas a lot
+  var g3 = svgEl("linearGradient", { id: "chromeTab", x1: "0", y1: "0", x2: "0", y2: "1" }, defs);
+  [[0, "#d4d6db"], [0.16, "#eceef0"], [0.4, "#8d9097"], [0.58, "#5a5d64"], [0.76, "#b3b6bc"], [1, "#9a9da4"]].forEach(function (st) {
+    svgEl("stop", { offset: st[0], "stop-color": st[1] }, g3);
+  });
+  // fades the ring out across a blob: shown at its feet, gone in between
+  var g4 = svgEl("linearGradient", { id: "blobFade", x1: "0", y1: "0", x2: "1", y2: "0" }, defs);
+  [[0, "#fff"], [0.06, "#fff"], [0.3, "#000"], [0.7, "#000"], [0.94, "#fff"], [1, "#fff"]].forEach(function (st) {
+    svgEl("stop", { offset: st[0], "stop-color": st[1] }, g4);
+  });
   var g2 = svgEl("linearGradient", { id: "cabinetBody", x1: "0", y1: "0", x2: "0", y2: "1" }, defs);
   svgEl("stop", { offset: 0, style: "stop-color: var(--cabinet-top)" }, g2);
   svgEl("stop", { offset: 1, style: "stop-color: var(--cabinet-bottom)" }, g2);
@@ -619,8 +701,9 @@
     var dpad = Math.max(3, cs.bezel * 0.35) + (cs.bezel + 2.5) / 2;
     var bw = cs.bezel + 2.5, g = Math.max(7, cs.bezel * 0.8);
     var b = ph / 2 + dpad, a = pw / 2 + dpad;
+    var tagUp = plateTagH(2 * (b - bw / 2) + 1) + 2;
     return { ph: ph, pw: pw, a: a, b: b, xs: [0.26, 0.74],
-             top: b + bw / 2 + g + (cs.rim + 2.5) / 2 };
+             top: b + bw / 2 + tagUp + g + (cs.rim + 2.5) / 2 };
   }
 
   var mergedSlats = null;                 // lower halves of the display rings
@@ -654,7 +737,7 @@
           ry: btnH / 2 + pad
         };
       } else if (plateGeom.show) {
-        notch = { rx: plateGeom.a, ry: plateGeom.b, capsule: true };
+        notch = { rx: plateGeom.a, ry: plateGeom.b, capsule: true, tab: plateTab(plateGeom.a, plateGeom.b) };
       }
       var mpR = mobilePlates();
       var topCaps = mpR ? mpR.xs.map(function (f) { return { cx: w * f, a: mpR.a, b: mpR.b }; }) : null;
@@ -665,21 +748,66 @@
         var g = svgEl("g", { filter: bezelFilter }, outlines);
         var ox = reel.windowEl.offsetLeft, oy = reel.windowEl.offsetTop;
         var dAll = reelPath(ox, oy, w, h, r, notch, topCaps);
+        var bwT = bezel + 2.5;
+        // the name blobs: solid chrome swelling out of the rings' tops
+        // (drawn on the ring's outer edge line, covering the ring there)
+        var blobs = [];
+        function addBlob(cx, y, t) {
+          blobs.push({ fill: tabFill(cx, y, t, bwT + 3), edge: tabEdge(cx, y, t),
+                       x0: cx - t.w / 2 - t.f, x1: cx + t.w / 2 + t.f, y: y,
+                       grad: blobGradient("blobGrad" + i + "_" + blobs.length, y, t.h, bezel),
+                       body: tabFill(cx, y, t, 0.6),
+                       bodyGrad: blobBodyGradient("blobBody" + i + "_" + blobs.length, y, t.h) });
+        }
+        if (notch && notch.tab) addBlob(ox + w / 2, oy + h - notch.ry - bwT / 2, notch.tab);
         // the top displays' frames close above the edge, as one shape
         (topCaps || []).forEach(function (c) {
           var cxc = ox + c.cx;
-          dAll += " M" + (cxc - c.a) + "," + oy +
-            " A" + c.b + "," + c.b + " 0 0 1 " + (cxc - c.a + c.b) + "," + (oy - c.b) +
-            " H" + (cxc + c.a - c.b) +
-            " A" + c.b + "," + c.b + " 0 0 1 " + (cxc + c.a) + "," + oy;
+          addBlob(cxc, oy - c.b - bwT / 2, plateTab(c.a, c.b));
+          dAll += " M" + (cxc + c.a) + "," + oy +
+            " A" + c.b + "," + c.b + " 0 0 0 " + (cxc + c.a - c.b) + "," + (oy - c.b) +
+            " H" + (cxc - c.a + c.b) +
+            " A" + c.b + "," + c.b + " 0 0 0 " + (cxc - c.a) + "," + oy;
         });
+        // the blobs' chrome first, with its dark outline continuing the
+        // ring's dark edge...
+        blobs.forEach(function (bl) {
+          svgEl("path", { d: bl.fill, class: "chrome-tab", style: "fill: url(#" + bl.grad + ")" }, g);
+          svgEl("path", { d: bl.edge, class: "chrome-blob-edge" }, g);
+        });
+        // ...then the ring over them, its stripes fading out softly where
+        // they run into a blob (a mask), so one melts into the other; all
+        // under one lighting filter, lit as one cast surface
+        var ringG = g;
+        if (blobs.length) {
+          var mid = "blobMask" + i, oldM = document.getElementById(mid);
+          if (oldM) oldM.remove();
+          var W = machine.clientWidth, H = machine.clientHeight, mm = 200;
+          var mk = svgEl("mask", { id: mid, maskUnits: "userSpaceOnUse", x: -mm, y: -mm, width: W + 2 * mm, height: H + 2 * mm }, defs);
+          svgEl("rect", { x: -mm, y: -mm, width: W + 2 * mm, height: H + 2 * mm, fill: "#fff" }, mk);
+          blobs.forEach(function (bl) {
+            svgEl("rect", { x: bl.x0, y: bl.y - 2, width: bl.x1 - bl.x0, height: bwT + 5, fill: "url(#blobFade)" }, mk);
+          });
+          ringG = svgEl("g", { mask: "url(#" + mid + ")" }, g);
+        }
         if (notch && notch.capsule) {
           // the display ring's lower half is part of the same chrome shape
           if (mergedSlats) dAll += i === 0 ? mergedSlats.left : mergedSlats.right;
         }
         // all of it as one shape: the chrome layers run straight through
         // the joints, so it reads as one cast piece
-        chromeStroke(g, dAll, bezel);
+        chromeStroke(ringG, dAll, bezel);
+        // the blobs' bodies above the ring once more, unlit and on top: the
+        // lighting lifts broad flat areas almost to white, so the polished
+        // bands (and the shine along the rim) are painted here in their
+        // real contrast
+        if (blobs.length) {
+          var bodyG = svgEl("g", {}, outlines);
+          blobs.forEach(function (bl) {
+            svgEl("path", { d: bl.body, style: "fill: url(#" + bl.bodyGrad + ")" }, bodyG);
+            svgEl("path", { d: bl.edge, class: "chrome-blob-rim" }, bodyG);
+          });
+        }
       }
     });
   }
@@ -690,7 +818,32 @@
   // edge (like the badge): frame half-size (a, b) minus half the frame line
   function placePlateInFrame(el, show, x, y, a, b) {
     var bw = chromeSizes().bezel + 2.5;
-    placePlate(el, show, x, y, 2 * (a - bw / 2) + 1, 2 * (b - bw / 2) + 1);
+    var h = 2 * (b - bw / 2) + 1;
+    if (el) {
+      el.style.setProperty("--ring-w", bw + "px");
+      el.style.setProperty("--tag-h", plateTagH(h) + "px");
+      el.style.setProperty("--tag-box", plateTagH(h) + "px");
+    }
+    placePlate(el, show, x, y, 2 * (a - bw / 2) + 1, h);
+  }
+  // the chrome name blob ("spins" / "seen") swelling out of the top of
+  // each display's ring: its height above the ring
+  function plateTagH(fieldH) { return Math.round(Math.max(17, fieldH * 0.5)); }
+  // the blob for a display ring of half-size (a, b): as wide as the longer
+  // name needs (measured), its feet never past the ring's straight top
+  function plateTab(a, b) {
+    var bw = chromeSizes().bezel + 2.5;
+    var th = plateTagH(2 * (b - bw / 2) + 1);
+    // wide concave joins and a round top: one continuous s-curve each side
+    var f = Math.max(5, th * 0.55), rc = th - f;
+    var textW = 0;
+    platesEls.forEach(function (el) {
+      var t = el && el.querySelector(".plate-tag");
+      if (t && !el.classList.contains("hidden")) textW = Math.max(textW, t.scrollWidth);
+    });
+    if (!textW) textW = th * 2.4;
+    var w = Math.min(textW + th * 1.1, 2 * (a - b - f) - 2);
+    return { w: w, h: th, f: f, rc: rc };
   }
   function placePlate(el, show, x, y, w, h) {
     if (!el) return;
@@ -715,7 +868,7 @@
       var inner = el.firstElementChild;
       var h = el.offsetHeight, avail = el.offsetWidth - h * 0.6;
       var fs = parseFloat(getComputedStyle(inner).fontSize) || 0;
-      var need = fs * 0.3;   // the gap between label and value
+      var need = fs * 0.3 * Math.max(0, inner.children.length - 1);   // gaps
       for (var i = 0; i < inner.children.length; i++) need += inner.children[i].offsetWidth;
       need *= 1.06;   // italic lettering leans out past its box a little
       if (need > avail && need > 0) fit = Math.min(fit, avail / need);

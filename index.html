@@ -447,11 +447,29 @@
   .chrome-shine {
     stroke: #ffffff;
   }
+  /* a display's name blob (part of the chrome ring): its chrome mass and
+     its dark outline */
+  .chrome-tab {
+    fill: url(#chromeTab);
+    stroke: none;
+  }
+  /* a fine bright line along the blob's rim: the light catching its edge */
+  .chrome-blob-rim {
+    fill: none;
+    stroke: rgba(255,255,255,0.8);
+    stroke-width: 1;
+  }
+  .chrome-blob-edge {
+    fill: none;
+    stroke: var(--chrome-edge);
+    stroke-width: 2.5;
+  }
 
   /* --- chrome display plates (total spins / seen), set into the cabinet
      either side of the badge and made like it: a polished chrome rim, an
      inset in the current logo colour, and chrome lettering in arial
-     black italic, lowercase. size comes from slots.js (--plate-h). */
+     black italic, lowercase: the name stamped into a chrome tag on the frame,
+     the number in the coloured field. size comes from slots.js (--plate-h). */
   /* no chrome rim of its own: the grille slats curve around each display,
      so it sits set into them (slots.js sizes and places it) */
   .plate {
@@ -489,7 +507,32 @@
       inset 0 -1px 2px rgba(255,255,255,0.35);
     transition: background 0.35s ease;
   }
-  .plate-label,
+  /* the name of each display, stamped into the chrome: the display's ring
+     swells into a blob above it (drawn with the ring in slots.js), and this
+     lettering sits in that blob, pressed into the metal: dark, with a
+     bright edge below and a shadow edge above */
+  .plate-tag {
+    position: absolute;
+    left: 50%;
+    /* the blob's body, above the ring */
+    bottom: calc(100% + var(--ring-w, 9px) - 1px);
+    transform: translateX(-50%);
+    height: var(--tag-box, 24px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Arial Black", Arial, sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    text-transform: lowercase;
+    font-size: calc(var(--tag-h, 18px) * 0.62);
+    line-height: 1;
+    letter-spacing: 0.03em;
+    color: #121316;
+    text-shadow:
+      0 1px 0 rgba(255,255,255,0.8),
+      0 -1px 0 rgba(0,0,0,0.6);
+  }
   .plate-value {
     font-family: "Arial Black", Arial, sans-serif;
     font-style: italic;
@@ -509,14 +552,9 @@
     -webkit-text-stroke: 0.9px rgba(12,12,16,0.85);
     filter: drop-shadow(0 1px 0 rgba(0,0,0,0.75)) drop-shadow(0 2px 3px rgba(0,0,0,0.5));
   }
-  .plate-label {
-    font-weight: 900;
-    font-size: 0.86em;
-    letter-spacing: 0.02em;
-  }
   .plate-value {
     font-weight: 900;
-    font-size: 1.12em;
+    font-size: 1.3em;
     letter-spacing: 0;
   }
 
@@ -629,10 +667,12 @@
     <!-- chrome display plates in the cabinet, either side of the badge
          (positioned and sized by slots.js) -->
     <div class="plate" id="plateSpins" role="status" aria-label="total spins">
-      <div class="plate-inner"><span class="plate-label">spins</span><span class="plate-value" id="plateSpinsValue">0</span></div>
+      <span class="plate-tag" aria-hidden="true">spins</span>
+      <div class="plate-inner"><span class="plate-value" id="plateSpinsValue">0</span></div>
     </div>
     <div class="plate" id="plateSeen" role="status" aria-label="images seen">
-      <div class="plate-inner"><span class="plate-label">seen</span><span class="plate-value" id="plateSeenValue">0/0</span></div>
+      <span class="plate-tag" aria-hidden="true">seen</span>
+      <div class="plate-inner"><span class="plate-value" id="plateSeenValue">0/0</span></div>
     </div>
     <button type="button" class="slot-button" id="slotButton" aria-pressed="false" aria-label="start">
       <img src="/images/logolila.webp" alt="" class="visible">
