@@ -95,7 +95,10 @@
     return "/images/frontpage/reveal/" + href.replace(/\//g, "") + "/" + file;
   }
 
-  var REEL_COUNT = 3;
+  // three reels side by side - or, on a phone held upright, one tall reel
+  // with all the images (switches live when the phone is turned)
+  var ONE_REEL_QUERY = window.matchMedia("(max-width: 640px) and (orientation: portrait)");
+  var REEL_COUNT = ONE_REEL_QUERY.matches ? 1 : 3;
   var MAX_SPEED = 900;        // deg/s at full spin
   var SPIN_UP = 0.2;          // seconds to reach full speed
   var START_STAGGER = 50;     // ms between reels starting
@@ -148,7 +151,7 @@
   // context starts on the first press of the logo. the speaker toggle in
   // the header mutes it; the choice is remembered per visitor.
   var sfx = (function () {
-    var ac = null, master = null, noiseBuf = null, lastTick = [];
+    var ac = null, master = null, noiseBuf = null;
     var muted = false;
     try { muted = localStorage.getItem("lkw_sound") === "off"; } catch (e) {}
 
@@ -181,6 +184,19 @@
       src.connect(f); f.connect(g); g.connect(master);
       src.start(t, Math.random() * 1.5); src.stop(t + len + 0.02);
     }
+    // one decaying sine partial - used for the bell of the win "ka-ching"
+    function partial(freq, vol, len, delay) {
+      var c = ensure(); if (!c) return;
+      var t = c.currentTime + (delay || 0);
+      var osc = c.createOscillator(), g = c.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      osc.connect(g); g.connect(master);
+      osc.start(t); osc.stop(t + len + 0.05);
+    }
     // filtered noise with a sweeping filter: rasps, motor drones, thumps
     function noise(o) {
       var c = ensure(); if (!c) return;
@@ -196,17 +212,25 @@
       src.connect(f); f.connect(g); g.connect(master);
       src.start(t, Math.random() * 1.5); src.stop(t + o.dur + 0.05);
     }
-    // a run of n clicks, spaced `gap` seconds apart and growing by `slow`
-    // each time (slow > 1 = winding down) - the mechanical rattle that
-    // every sound here is built from. slight random jitter in timing and
-    // colour keeps it from sounding like a loop.
-    function rattle(n, gap, slow, vol, freq, delay) {
+    // a run of n clicks, spaced `gap` seconds apart (with slight random
+    // jitter in timing and colour, so it never sounds like a loop)
+    function rattle(n, gap, vol, freq, delay) {
       var at = delay || 0;
       for (var i = 0; i < n; i++) {
-        click(vol * (1 - i / (n * 1.6)), freq + (Math.random() - 0.5) * 500, 0.008 + Math.random() * 0.006, at);
-        at += gap * (0.85 + Math.random() * 0.3);
-        gap *= slow;
+        click(vol * (1 - i / (n * 2)), freq + (Math.random() - 0.5) * 400, 0.007 + Math.random() * 0.005, at);
+        at += gap * (0.8 + Math.random() * 0.4);
       }
+    }
+
+    // --- the spinning reels: one stream of separate, clearly audible
+    // "clack" clicks - like a ratchet or flapper on a spinning wheel - at
+    // about 12 a second at full speed, slowing down audibly as the reels
+    // slow, to a few a second just before they lock in. each clack has a
+    // dry top and a little low body, varied slightly every time.
+    var clackPhase = 0;
+    function clack(vol) {
+      click(vol, 1500 + Math.random() * 500, 0.012 + Math.random() * 0.006);
+      noise({ from: 260 + Math.random() * 60, dur: 0.03, vol: vol * 0.8, filter: "lowpass" });
     }
 
     return {
@@ -217,45 +241,57 @@
         if (m && ac) ac.suspend();
         else ensure();
       },
-      // no tones or pitch sweeps anywhere - only clicks, rattle and
-      // muffled thumps, like the mechanics of reels heard from inside.
+      // classic dry slot machine reel sounds: no tones, only clicks,
+      // ratchet and the hard "ka-chunk" of a reel locking in.
 
-      // release: a short burst of ratchet clicks over a muffled thump
+      // lever pull: a few quick ratchet clicks, then the release clunk
       start: function () {
-        noise({ from: 240, dur: 0.08, vol: 0.2, filter: "lowpass" });
-        rattle(5, 0.022, 1, 0.09, 2200);
+        rattle(4, 0.035, 0.1, 2400);
+        noise({ from: 160, dur: 0.1, vol: 0.26, filter: "lowpass", delay: 0.14 });
+        click(0.12, 1800, 0.012, 0.14);
       },
-      // stop button: one hard snap over a muffled thump
+      // stop button: one short dry click
       stop: function () {
-        click(0.14, 2600, 0.01);
-        noise({ from: 240, dur: 0.07, vol: 0.16, filter: "lowpass" });
+        click(0.12, 3000, 0.008);
       },
-      // the reels' own rattle: one click per tile passing, each reel with
-      // its own colour, so three spinning reels blur into a dense,
-      // mechanical clatter that slows down naturally as they land
-      tick: function (now, i) {
-        i = i || 0;
-        if (now - (lastTick[i] || 0) < 55) return;
-        lastTick[i] = now;
-        click(0.09 + Math.random() * 0.03, [800, 1050, 1350][i % 3] + Math.random() * 200, 0.016 + Math.random() * 0.008);
+      // called every frame with the fastest moving reel's speed (0..1)
+      // and the frame time: paces the clack stream
+      spin: function (frac, dt) {
+        if (muted || !(frac > 0.02)) { clackPhase = 0; return; }
+        clackPhase += (3 + 9 * frac) * dt;     // 3 .. 12 clacks a second
+        if (clackPhase >= 1) {
+          clackPhase -= 1;
+          clack(0.07 + 0.06 * frac);
+        }
       },
-      // each reel locking in: a heavy muffled chunk + one dry click
+      // a reel locking in: sharp click, then a dry low "chunk" right after
       land: function (i) {
-        noise({ from: 200 - i * 15, dur: 0.11, vol: 0.3, filter: "lowpass" });
-        click(0.1, 1400, 0.018);
+        click(0.16, 2800, 0.008);
+        noise({ from: 150 - i * 10, dur: 0.1, vol: 0.34, filter: "lowpass", delay: 0.022 });
+        noise({ from: 480, dur: 0.05, vol: 0.07, q: 6, delay: 0.022 });
       },
-      // win: a quick even run of clicks, like a payout counter
+      // win, once all reels have stopped: a faint classic slot win bell -
+      // a small, high bell rung fast by a clapper ("drrrring"), fading out
+      // over a bit under a second, with a sparkle of tiny random pings
+      // above it (random pitches, so never a melody). pitch and timing
+      // vary slightly on every spin.
       win: function () {
-        rattle(9, 0.065, 1, 0.08, 2600);
+        click(0.035, 1900, 0.008);
+        var base = 2500 + Math.random() * 400;
+        var hits = 16, gap = 0.043 + Math.random() * 0.008;
+        for (var k = 0; k < hits; k++) {
+          var fade = Math.pow(1 - k / hits, 1.4);
+          var when = 0.04 + k * gap + Math.random() * 0.006;
+          partial(base, 0.011 * fade, 0.22, when);
+          partial(base * 2.76, 0.004 * fade, 0.12, when);
+        }
+        for (var i = 0; i < 9; i++) {
+          partial(3200 + Math.random() * 3200, 0.004 + Math.random() * 0.003, 0.14, 0.06 + Math.random() * 0.75);
+        }
       },
-      // image grows / shrinks: a soft rattle winding down, like a
-      // mechanism coasting to a stop
-      grow: function () {
-        rattle(14, 0.03, 1.13, 0.035, 2000);
-      },
-      shrink: function () {
-        rattle(14, 0.03, 1.13, 0.035, 1600);
-      }
+      // the reveal grows / shrinks silently - the reels do the talking
+      grow: function () {},
+      shrink: function () {}
     };
   })();
 
@@ -276,9 +312,12 @@
   }
 
   // deal the shuffled images round-robin so every reel gets a random,
-  // roughly equal share - a fresh deal on every page load.
-  var deck = shuffle(IMAGES.slice());
+  // roughly equal share - a fresh deal on every page load (and whenever
+  // the layout switches between one reel and three).
   var reels = [];
+  function buildReels() {
+  var deck = shuffle(IMAGES.slice());
+  reels = [];
   for (var r = 0; r < REEL_COUNT; r++) reels.push({ names: [] });
   deck.forEach(function (name, i) { reels[i % REEL_COUNT].names.push(name); });
 
@@ -345,6 +384,14 @@
     if (outlines) outlines.appendChild(reel.outlineEl);
     machine.insertBefore(reel.windowEl, outlines);
   });
+  }
+  function removeReels() {
+    reels.forEach(function (reel) {
+      reel.windowEl.remove();
+      reel.outlineEl.remove();
+    });
+  }
+  buildReels();
 
   // --- reel shapes: a rounded rectangle, and on the middle reel a curved
   // notch in the bottom edge that hugs the oval logo button sitting half
@@ -365,7 +412,7 @@
   function sizeButton() {
     var vmin = Math.min(window.innerWidth, window.innerHeight) / 100;
     var gap = parseFloat(getComputedStyle(machine).columnGap) || 0;
-    var midW = (machine.clientWidth - 2 * gap) / REEL_COUNT;
+    var midW = (machine.clientWidth - (REEL_COUNT - 1) * gap) / REEL_COUNT;
     // big, but never wider than most of the middle reel (narrow screens)
     btnW = Math.min(Math.max(176, Math.min(30 * vmin, 360)), midW * 0.82);
     btnH = btnW * LOGO_ASPECT;
@@ -624,14 +671,17 @@
       }
       // a soft ratchet tick each time a new tile passes the middle
       var face = Math.floor(reel.angle / reel.step + 0.5);
-      if (reel.lastFace !== undefined && face !== reel.lastFace && reel.state !== "idle") {
-        sfx.tick(t, reels.indexOf(reel));
-        countTile();
-      }
+      if (reel.lastFace !== undefined && face !== reel.lastFace && reel.state !== "idle") countTile();
+      // actual turning speed this frame (also while easing into a stop,
+      // where reel.speed isn't updated) - paces the clack sound
+      reel.vel = (reel.state !== "idle" && dt > 0 && reel.prevAngle !== undefined)
+        ? Math.abs(reel.angle - reel.prevAngle) / dt : 0;
+      reel.prevAngle = reel.angle;
       reel.lastFace = face;
       render(reel);
     });
     if (state !== "idle") countSpinTime(dt * 1000, t);
+    sfx.spin(Math.min(1, reels.reduce(function (m, r) { return Math.max(m, (r.vel || 0) / MAX_SPEED); }, 0)), dt);
     if (active) {
       rafId = requestAnimationFrame(tick);
     } else {
@@ -727,6 +777,9 @@
     if (outer) outer.classList.remove("is-busy");
     reels.forEach(showTag);
     recordSpin();
+    // the phone was turned during the spin: switch layouts now instead
+    // of revealing on reels that are about to be replaced
+    if (pendingRebuild) { rebuildIfNeeded(); return; }
     runRevealSequence();
   }
 
@@ -825,4 +878,23 @@
   reels.forEach(function (reel) { markFront(reel); showTag(reel); });
   window.addEventListener("resize", layout);
   window.addEventListener("orientationchange", layout);
+
+  // turning a phone switches between one reel and three - rebuilt right
+  // away when the reels are still, or as soon as a running spin ends
+  var pendingRebuild = false;
+  function rebuildIfNeeded() {
+    var want = ONE_REEL_QUERY.matches ? 1 : 3;
+    if (want === REEL_COUNT) return;
+    if (state !== "idle") { pendingRebuild = true; return; }
+    pendingRebuild = false;
+    cancelRevealSequence();
+    removeReels();
+    REEL_COUNT = want;
+    buildReels();
+    layout();
+    reels.forEach(function (reel) { markFront(reel); showTag(reel); });
+  }
+  if (ONE_REEL_QUERY.addEventListener) ONE_REEL_QUERY.addEventListener("change", rebuildIfNeeded);
+  else if (ONE_REEL_QUERY.addListener) ONE_REEL_QUERY.addListener(rebuildIfNeeded);
+  window.addEventListener("resize", rebuildIfNeeded);
 })();
