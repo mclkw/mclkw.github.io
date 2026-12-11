@@ -21,7 +21,9 @@
     "steel.png",
     "unknown_return.jpeg", "unknown_return.png", "unknown_return01.png",
     "unknown_return02.png", "unknown_return04.png", "unknown_return05.png",
-    "unknown_return06.png"
+    "unknown_return06.png",
+    "triptych.png", "triptych2.png", "triptych3.png",
+    "last_seen.png", "last_seen2.png"
   ];
   // same image -> subpage table the old collage used (see
   // /old-frontpage/ + collage.js). images without a page aren't clickable.
@@ -64,7 +66,12 @@
     "unknown_return02.png": "/unknown-return-to-player/",
     "unknown_return04.png": "/unknown-return-to-player/",
     "unknown_return05.png": "/unknown-return-to-player/",
-    "unknown_return06.png": "/unknown-return-to-player/"
+    "unknown_return06.png": "/unknown-return-to-player/",
+    "triptych.png": "/triptych/",
+    "triptych2.png": "/triptych/",
+    "triptych3.png": "/triptych/",
+    "last_seen.png": "/last-seen-online/",
+    "last_seen2.png": "/last-seen-online/"
   };
 
   // every image of each project page, as smaller webp copies (max 1200px)
@@ -73,6 +80,8 @@
   // what fills a reel once it lands on that project. if a project's images
   // change, these copies + this list need regenerating.
   var PROJECT_IMAGES = {
+    "/last-seen-online/": ["01.webp", "02-poster.webp", "04.webp", "05.webp", "07.webp", "08.webp"],
+    "/triptych/": ["00.webp", "01.webp", "02.webp", "04.webp", "06.webp", "07.webp"],
     "/2-half-stars/": ["stars_01.webp", "stars_02.webp", "stars_03.webp"],
     "/aesthetics-in-scientific-understanding/": ["BA.webp"],
     "/amateur-home-making/": ["eins01.webp", "vier02.webp", "drei03.webp", "zwei04.webp", "05.webp", "06.webp", "07.webp", "08.webp", "09.webp", "10.webp", "11.webp", "12.webp", "13.webp", "14.webp", "15.webp", "16.webp", "17.webp", "18.webp", "19.webp"],

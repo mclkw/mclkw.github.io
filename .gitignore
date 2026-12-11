@@ -1,0 +1,4 @@
+# large originals kept locally only (GitHub rejects files over 100 MB);
+# the site uses the smaller web versions next to them
+*-original.mp4
+*-original.mov

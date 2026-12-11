@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://lkw.fyi/last-seen-online/">
 <meta property="og:title" content="last seen online · lkw.fyi">
 <meta property="og:description" content="sculpture shown in giving up the ghost, Leftbank Gallery, 2026. An LED pharmacy sign in the shape of a gravestone cross, mourning the URLs of websites that are no longer with us.">
-<meta property="og:image" content="https://lkw.fyi/images/lkw.jpg">
+<meta property="og:image" content="https://lkw.fyi/images/last-seen-online/05.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
 {
@@ -43,7 +43,7 @@
    "creator": {
     "@id": "https://lkw.fyi/#person"
    },
-   "image": "https://lkw.fyi/images/lkw.jpg",
+   "image": "https://lkw.fyi/images/last-seen-online/05.jpg",
    "genre": "sculpture",
    "dateCreated": "2026-11"
   }
@@ -153,12 +153,14 @@
   .carousel-item {
     background: color-mix(in srgb, var(--page-fg) 5%, transparent);
   }
-  .carousel-item img {
+  .carousel-item img,
+  .carousel-item video {
     display: block;
     opacity: 0;
     transition: opacity 0.4s ease;
   }
-  .carousel-item img.loaded {
+  .carousel-item img.loaded,
+  .carousel-item video.loaded {
     opacity: 1;
   }
 
@@ -642,12 +644,14 @@
     // aspect ratio. every picture in the project's folder is included,
     // edge to edge with no gap between them.
     var IMAGE_DIR = "/images/last-seen-online/";
-    var IMAGES_RAW = [];
+    var IMAGES_RAW = ["01.jpg", "02.mp4", "04.jpg", "05.jpg", "07.png", "08.JPG"];
     // smaller web copies (webp, max 1800px) in IMAGE_DIR + "web/", with
     // each one's pixel size - knowing every image's proportions up front
     // lets the strip be laid out at once, with no jumping as images arrive.
     // regenerate these (and this list) if a project's images change.
-    var IMAGE_WEB = {};
+    // entries with "video" are shown as a silent, looping video (the web
+    // version next to the photos), with "f" as its poster still
+    var IMAGE_WEB = {"01.jpg":{"f":"01.webp","w":1202,"h":1800},"02.mp4":{"f":"02-poster.webp","w":1920,"h":1080,"video":"02.mp4"},"04.jpg":{"f":"04.webp","w":1350,"h":1800},"05.jpg":{"f":"05.webp","w":1392,"h":1800},"07.png":{"f":"07.webp","w":1010,"h":1558},"08.JPG":{"f":"08.webp","w":1080,"h":1616}};
 
     // images whose name (ignoring its extension) ends in a run of digits
     // sort first, ordered by that number - so "xxx_01.png" comes before
@@ -760,13 +764,53 @@
     }
 
     var PROJECT_NAME = ((document.querySelector(".project-title") || {}).textContent || "").replace(/\u00a0/g, " ").trim();
+    // a silent, looping video in place of a photo: sized from its known
+    // proportions like the images, its poster still shown until it plays.
+    // it only plays (and only loads) while it's actually on screen.
+    var videoObserver = ("IntersectionObserver" in window) ? new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var v = e.target;
+        if (e.isIntersecting) {
+          if (v.preload !== "auto") v.preload = "auto";
+          var p = v.play(); if (p && p.catch) p.catch(function () {});
+        } else {
+          v.pause();
+        }
+      });
+    }, { threshold: 0.25 }) : null;
+    function makeVideo(web) {
+      var v = document.createElement("video");
+      v.muted = true;
+      v.defaultMuted = true;
+      v.setAttribute("muted", "");
+      v.loop = true;
+      v.playsInline = true;
+      v.setAttribute("playsinline", "");
+      v.preload = "none";
+      v.width = web.w;
+      v.height = web.h;
+      v.style.aspectRatio = web.w + " / " + web.h;
+      v.poster = IMAGE_DIR + "web/" + web.f;
+      v.src = IMAGE_DIR + web.video;
+      v.setAttribute("aria-label", PROJECT_NAME + ", video");
+      v.classList.add("loaded");
+      if (videoObserver) videoObserver.observe(v);
+      else { v.autoplay = true; v.preload = "auto"; }
+      return v;
+    }
     function buildItems() {
       for (var r = 0; r < REPEATS; r++) {
         IMAGES.forEach(function (name, index) {
           var item = document.createElement("div");
           item.className = "carousel-item";
-          var img = document.createElement("img");
           var web = IMAGE_WEB[name];
+          if (web && web.video) {
+            item.appendChild(makeVideo(web));
+            track.appendChild(item);
+            items.push(item);
+            return;
+          }
+          var img = document.createElement("img");
           if (web) {
             img.width = web.w;
             img.height = web.h;
