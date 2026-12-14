@@ -1293,7 +1293,16 @@
     colorIndex = (colorIndex + 1) % logoImgs.length;
     logoImgs[colorIndex].style.zIndex = String(++zTop);
     logoImgs[colorIndex].classList.add("visible");
-    document.documentElement.style.setProperty("--glow", GLOWS[colorIndex % GLOWS.length]);
+    applyGlow();
+  }
+  // set only on the parts that use it, not on the whole page: otherwise
+  // safari redraws the chrome frame with its lighting filter on every colour
+  // change, freezing the reels for most of a second as they start
+  function applyGlow() {
+    var color = GLOWS[colorIndex % GLOWS.length];
+    [button].concat(Array.prototype.slice.call(machine.querySelectorAll(".reel-window, .plate"))).forEach(function (el) {
+      el.style.setProperty("--glow", color);
+    });
   }
 
   // attract mode, like an arcade cabinet waiting for a player: when the
@@ -1470,6 +1479,7 @@
     buildReels();
     layout();
     reels.forEach(function (reel) { markFront(reel); showTag(reel); });
+    applyGlow();   // the rebuilt reels are new elements
   }
   if (ONE_REEL_QUERY.addEventListener) ONE_REEL_QUERY.addEventListener("change", rebuildIfNeeded);
   else if (ONE_REEL_QUERY.addListener) ONE_REEL_QUERY.addListener(rebuildIfNeeded);

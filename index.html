@@ -131,7 +131,6 @@
     overflow: hidden;
     background: var(--bg);
     background-image: var(--texture);
-    background-attachment: fixed;
     color: var(--fg);
   }
 
@@ -175,6 +174,7 @@
     background-size: auto, 120px 120px, 120px 120px, 24px 24px, 24px 24px;
     background-position: -1px -1px;
     background-repeat: no-repeat, repeat, repeat, repeat, repeat;
+    will-change: transform;
     pointer-events: none;
   }
   .ws-bar {

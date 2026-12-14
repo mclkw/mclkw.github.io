@@ -64,6 +64,8 @@
     }
 
     el.style.cursor = "pointer";
+    // its own layer, so moving it never redraws the page underneath
+    el.style.willChange = "transform";
     var stopFn = null;
 
     function applyFrame(x, y) {

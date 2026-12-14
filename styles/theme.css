@@ -48,17 +48,29 @@
 html, body {
   background: var(--bg);
   background-image: var(--texture);
-  background-attachment: fixed;
   /* one typeface everywhere: arial (and arial black for emphasis) */
   font-family: Arial, Helvetica, sans-serif;
   color: var(--page-fg);
 }
 
 /* every page lies on the mat; the front page has it on its .workspace panel
-   instead (see index.html). .td-surface is for elements that cover the page
+   instead (see index.html). it's drawn once on a layer of its own behind the
+   page (not as a fixed body background, which safari redraws on every frame
+   while the logo moves). .td-surface is for elements that cover the page
    background and should carry the same grid (e.g. the work page's
    description panel) */
-body:not(:has(.workspace)),
+body:not(:has(.workspace)) {
+  background: none;
+}
+body:not(:has(.workspace))::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  will-change: transform;
+}
+body:not(:has(.workspace))::before,
 .td-surface {
   background-color: var(--bg);
   background-image:
@@ -71,6 +83,8 @@ body:not(:has(.workspace)),
   background-size: auto, 120px 120px, 120px 120px, 24px 24px, 24px 24px, auto, auto;
   background-position: -1px -1px, -1px -1px, -1px -1px, -1px -1px, -1px -1px, 0 0, 0 0;
   background-repeat: no-repeat, repeat, repeat, repeat, repeat, repeat, repeat;
+}
+.td-surface {
   background-attachment: fixed;
 }
 
@@ -82,7 +96,6 @@ body:not(:has(.workspace)),
 .site-header {
   background: var(--bg);
   background-image: var(--texture);
-  background-attachment: fixed;
   border-bottom: 1px solid var(--ui-line);
   border-image: none;
   box-shadow: none;
