@@ -176,6 +176,27 @@
       if (window.lkwGlowFromLogo) window.lkwGlowFromLogo();
     });
 
+    // on touch screens the logo lets swipes through to the page under it -
+    // otherwise a swipe that happens to start on it scrolls nothing. taps
+    // are picked up here instead, and kept away from whatever lies below
+    if (window.matchMedia("(hover: none), (pointer: coarse)").matches) {
+      var touchedLogo = false;
+      el.style.pointerEvents = "none";
+      window.addEventListener("touchstart", function (e) {
+        var t = e.touches[0], r = el.getBoundingClientRect();
+        touchedLogo = e.touches.length === 1 &&
+          t.clientX >= r.left && t.clientX <= r.right && t.clientY >= r.top && t.clientY <= r.bottom;
+        if (touchedLogo) e.stopPropagation();
+      }, { capture: true, passive: true });
+      window.addEventListener("click", function (e) {
+        if (!touchedLogo || e.target === el) return;
+        touchedLogo = false;
+        e.preventDefault();
+        e.stopPropagation();
+        el.click();
+      }, true);
+    }
+
     // exposed so pages that rebuild their own links dynamically (the work
     // page's title list, which regenerates when its medium/date sort is
     // used) can trigger the same bounce-and-handoff via delegation,

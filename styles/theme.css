@@ -96,6 +96,38 @@ body[data-page="work"].printing::before {
   opacity: var(--print);
 }
 
+/* phones and touch screens (same condition as in /prints.js): no grid, and
+   on the work page the highlight follows the scrolling instead of a finger.
+   prints.js sets the titles' line breaks to suit the wider bold font, so
+   switching to it doesn't re-wrap them and move the list */
+@media (hover: none), (pointer: coarse), (max-width: 640px) {
+  :root,
+  :root[data-theme="light"] {
+    --grid-major: transparent;
+    --grid-minor: transparent;
+  }
+  html .worklist a,
+  html .worklist a:hover,
+  html .worklist a.touch-hover {
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: 400;
+    transform: none;
+  }
+  html .worklist a.current {
+    font-family: 'Arial Black', Arial, sans-serif;
+    font-weight: 900;
+  }
+  html .worklist .tag-wrap {
+    white-space: inherit;
+  }
+  html .worklist a.set {
+    white-space: nowrap;
+  }
+  html .worklist br + .tag-path {
+    margin-left: 0;
+  }
+}
+
 /* header: thin grey interface line at the bottom; menu text and icons plain grey, turning
    to the full text colour on hover. the
    current page's link stays bold (site-header.css) in the full text
