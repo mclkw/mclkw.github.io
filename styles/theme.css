@@ -1,48 +1,49 @@
-/* shared site theme (front page, index, about): a textured dark mode -
-   fine film grain over a faint vignette - and a pale grey light mode,
-   switched by the toggle at the top left of the header and remembered per
-   visitor (see /theme.js). also the shared header: grey menu that glows
-   in the current --glow colour only on hover, a glowing bottom line, the
-   light/dark switch and the sound toggle. --glow is set per page: by the
-   slot machine on the front page, from the bouncing logo's colour
-   elsewhere. */
+/* shared site theme: two modes of the same cutting mat. white
+   (data-theme="light", the default, set by /theme.js) is plain white with a
+   light blue grid and blue text; blue is a blue mat with pale printed lines. switched by the asterisk at the
+   top left of the header and remembered per visitor (see /theme.js). also
+   the shared header: menu, asterisk and sound toggle. --glow is set per
+   page: by the slot machine on the front page, from the bouncing logo's
+   colour elsewhere. */
 :root {
-  --bg: #0b0b0d;
-  --fg: #f2f2f2;
-  --page-fg: #e9e9ec;
-  --menu-fg: #8d8d94;
+  --bg: #0b49d6;
+  --fg: #ffffff;
+  --page-fg: #f3f8ff;
+  --menu-fg: #bcd5f2;
   --glow: #b15cff;
-  --track: rgba(255,255,255,0.14);
-  --thumb: #e9e9ec;
+  --track: rgba(214,234,255,0.32);
+  --thumb: #f3f8ff;
   /* small floating controls (e.g. the project pages' carousel arrows) */
-  --panel-bg: rgba(20,20,24,0.85);
-  --panel-hover: #24242a;
+  --panel-bg: rgba(8,54,163,0.9);
+  --panel-hover: #0836a3;
+  /* a fine grain over the flat mat blue */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --vignette: radial-gradient(ellipse at 50% 40%, #17171b 0%, #0b0b0d 60%, #050506 100%);
-  --texture: var(--grain), var(--vignette);
-  /* the fine working grid (front page workspace, index + about backgrounds) */
-  --grid-major: rgba(255,255,255,0.045);
-  --grid-minor: rgba(255,255,255,0.018);
-  /* horizontal chrome: bright and dark reflections along a thin rule */
+  --texture: var(--grain), linear-gradient(#0b49d6, #0b49d6);
+  /* the mat's printed grid, and its angle lines (drawn to the 120px grid) */
+  --grid-major: rgba(214,234,255,0.3);
+  --grid-minor: rgba(214,234,255,0.13);
+  --mat: url("/styles/mat.svg");
+  /* what the work list's tag colours are mixed with to stay readable */
+  --tag-mix: #ffffff;
   --chrome-line: linear-gradient(90deg, #5c5e65 0%, #f4f4f6 12%, #8e9198 26%, #ffffff 41%, #4a4c52 55%, #d7d9de 70%, #7d8087 84%, #f2f2f4 100%);
-  /* thin grey interface rule (header, project text bar) */
-  --ui-line: rgba(255,255,255,0.16);
+  /* thin interface rule (header, project text bar) */
+  --ui-line: rgba(214,234,255,0.5);
 }
 :root[data-theme="light"] {
-  --bg: #e6e6e9;
-  --ui-line: rgba(0,0,0,0.16);
-  --fg: #15161a;
-  --page-fg: #000000;
-  --menu-fg: #77777f;
-  --track: rgba(0,0,0,0.12);
-  --thumb: #000000;
-  --panel-bg: rgba(255,255,255,0.88);
-  --panel-hover: #ffffff;
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --vignette: radial-gradient(ellipse at 50% 40%, #f3f3f5 0%, #e6e6e9 60%, #d6d6db 100%);
-  --texture: var(--grain), var(--vignette);
-  --grid-major: rgba(0,0,0,0.06);
-  --grid-minor: rgba(0,0,0,0.025);
+  --bg: #ffffff;
+  --fg: #0b49d6;
+  --page-fg: #0b49d6;
+  --menu-fg: #0b49d6;
+  --track: rgba(11,73,214,0.22);
+  --thumb: #0b49d6;
+  --panel-bg: rgba(255,255,255,0.92);
+  --panel-hover: #e6f1fd;
+  --texture: linear-gradient(#ffffff, #ffffff);
+  --grid-major: rgba(90,160,230,0.38);
+  --grid-minor: rgba(90,160,230,0.16);
+  --mat: url("/styles/mat-white.svg");
+  --tag-mix: #062a80;
+  --ui-line: rgba(11,73,214,0.4);
 }
 html, body {
   background: var(--bg);
@@ -53,21 +54,23 @@ html, body {
   color: var(--page-fg);
 }
 
-/* pages with the touchdesigner-like working grid behind their content
-   (index, about): the grid lines on top of the grain texture. .td-surface
-   is for elements that cover the page background and should carry the
-   same grid (e.g. the index page's description panel) */
-body.td-grid,
+/* every page lies on the mat; the front page has it on its .workspace panel
+   instead (see index.html). .td-surface is for elements that cover the page
+   background and should carry the same grid (e.g. the work page's
+   description panel) */
+body:not(:has(.workspace)),
 .td-surface {
   background-color: var(--bg);
   background-image:
+    var(--mat),
     linear-gradient(var(--grid-major) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
     linear-gradient(var(--grid-minor) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px),
     var(--texture);
-  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px, auto, auto;
-  background-position: -1px -1px, -1px -1px, -1px -1px, -1px -1px, 0 0, 0 0;
+  background-size: auto, 120px 120px, 120px 120px, 24px 24px, 24px 24px, auto, auto;
+  background-position: -1px -1px, -1px -1px, -1px -1px, -1px -1px, -1px -1px, 0 0, 0 0;
+  background-repeat: no-repeat, repeat, repeat, repeat, repeat, repeat, repeat;
   background-attachment: fixed;
 }
 
@@ -135,42 +138,37 @@ html .project-bottom {
 .sound-toggle.off .waves { display: none; }
 .sound-toggle.off .mute { display: inline; }
 .sound-toggle.off svg { opacity: 0.6; }
-/* light/dark switch at the far left of the header line: a small light
-   switch - a narrow plate with a rocker that sits up in chrome (light)
-   mode, like a light switched on, and down in dark mode. grey like the
-   menu, the full text colour on hover */
+/* white/blue switch at the far left of the header line: a big asterisk in
+   the other mode's colour - cobalt on white, white on blue. the glyph is
+   placed absolutely so its size never changes the header's height */
 .theme-toggle {
   position: relative;
-  margin-right: auto;
-  width: 13px;
-  height: 21px;
+  align-self: stretch;
+  margin: -1.4vmin auto -1.4vmin -2.5vmin;
+  width: calc(2.5vmin + 46px);
   padding: 0;
-  border: 1.5px solid var(--menu-fg);
-  border-radius: 3px;
+  border: 0;
   background: none;
+  color: var(--fg);
   cursor: pointer;
-  transition: border-color 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 .theme-toggle::after {
-  content: "";
+  content: "*";
   position: absolute;
-  left: 2px;
-  right: 2px;
-  top: 2px;
-  height: 7px;
-  border-radius: 1.5px;
-  background: var(--menu-fg);
-  transform: translateY(7px);
-  transition: transform 0.18s cubic-bezier(.3,1.4,.6,1), background 0.25s ease;
-}
-:root[data-theme="light"] .theme-toggle::after {
-  transform: translateY(0);
-}
-.theme-toggle:hover {
-  border-color: var(--fg);
+  left: 2.5vmin;
+  top: 50%;
+  font-family: 'Arial Black', Arial, sans-serif;
+  font-weight: 900;
+  font-size: 58px;
+  line-height: 1;
+  /* an asterisk sits high in its line: shift it down to the middle */
+  transform: translateY(-29%);
+  transform-origin: 50% 29%;
+  transition: scale 0.2s ease;
 }
 .theme-toggle:hover::after {
-  background: var(--fg);
+  scale: 1.12;
 }
 /* volume: a slim slider sliding out left of the speaker icon on hover */
 .sound-ctl {
@@ -289,4 +287,13 @@ html .about-education .edu-date {
 }
 html .about-education .edu-date::before {
   content: "/";
+}
+
+/* white mode: all blue text in the one cobalt, so nothing is toned down.
+   only the work list's category tags keep their own colours ("research
+   project" is the blue one, so it takes the cobalt too) */
+:root[data-theme="light"] .worklist .tag-year,
+:root[data-theme="light"] .worklist .tag[data-label="research project"],
+:root[data-theme="light"] .project-desc-toggle {
+  color: var(--page-fg);
 }

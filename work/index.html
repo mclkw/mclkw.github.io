@@ -151,7 +151,7 @@
     line-height: 1;
   }
   .worklist .tag {
-    color: color-mix(in srgb, var(--tag-color, var(--menu-fg)) 78%, var(--fg));
+    color: color-mix(in srgb, var(--tag-color, var(--menu-fg)) 50%, var(--tag-mix));
   }
   /* the year, always last in the chain, in the plain text colour */
   .worklist .tag-year {
@@ -160,7 +160,7 @@
   /* a hovered title brightens its tags a little (keeping their colour) */
   .worklist a:hover .tag,
   .worklist a.touch-hover .tag {
-    color: color-mix(in srgb, var(--tag-color, var(--menu-fg)) 62%, var(--fg));
+    color: color-mix(in srgb, var(--tag-color, var(--menu-fg)) 30%, var(--tag-mix));
   }
   .approach {
     position: fixed;
@@ -283,7 +283,7 @@
 </style>
 </head>
 <body class="td-grid" data-page="work" data-corner="bottom-left">
-<img id="cornerlogo" src="/images/logogruen.webp" alt="back to home">
+<img id="cornerlogo" src="/images/logogruen.webp" alt="LKW logo">
 
 <header class="site-header">
   <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="light mode"></button>
@@ -473,6 +473,7 @@
       var tag = document.createElement("span");
       tag.className = "tag";
       tag.textContent = label;
+      tag.setAttribute("data-label", label);
       if (LABEL_COLORS[label]) tag.style.setProperty("--tag-color", LABEL_COLORS[label]);
       return tag;
     }

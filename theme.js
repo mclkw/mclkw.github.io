@@ -1,11 +1,12 @@
-// shared light/dark theme (see /styles/theme.css). loaded in the <head>
+// shared blue/white theme (see /styles/theme.css). loaded in the <head>
 // without defer, so the saved choice is applied before the first paint and
-// a light-mode visitor never sees a dark flash.
+// a white-mode visitor never sees a blue flash.
 (function () {
   var root = document.documentElement;
-  try {
-    if (localStorage.getItem("lkw_theme") === "light") root.setAttribute("data-theme", "light");
-  } catch (e) {}
+  // white is the default; blue only for visitors who picked it
+  var saved = null;
+  try { saved = localStorage.getItem("lkw_theme"); } catch (e) {}
+  if (saved !== "blue") root.setAttribute("data-theme", "light");
 
   // on pages with a bouncing corner logo, the glow (header line, hovers)
   // takes that logo's colour
@@ -26,6 +27,8 @@
     var m = (logo.getAttribute("src") || "").match(/(logo[a-z]+)\.webp/);
     if (m && LOGO_GLOWS[m[1]]) root.style.setProperty("--glow", LOGO_GLOWS[m[1]]);
   }
+  // corner-logo.js calls this again when a click changes the logo's colour
+  window.lkwGlowFromLogo = glowFromLogo;
 
   // volume slider next to the speaker icon: slides out on hover (devices
   // with a mouse; on touch screens the phone's own volume buttons do this).
@@ -65,16 +68,16 @@
     });
     var btn = document.getElementById("themeToggle");
     if (!btn) return;
+    function isWhite() { return root.getAttribute("data-theme") === "light"; }
     function sync() {
-      var light = root.getAttribute("data-theme") === "light";
-      btn.setAttribute("aria-pressed", light ? "true" : "false");
-      btn.setAttribute("aria-label", light ? "chrome mode, switch to dark" : "dark mode, switch to chrome");
+      btn.setAttribute("aria-pressed", isWhite() ? "true" : "false");
+      btn.setAttribute("aria-label", isWhite() ? "white mode, switch to blue" : "blue mode, switch to white");
     }
     btn.addEventListener("click", function () {
-      var light = root.getAttribute("data-theme") !== "light";
-      if (light) root.setAttribute("data-theme", "light");
+      var white = !isWhite();
+      if (white) root.setAttribute("data-theme", "light");
       else root.removeAttribute("data-theme");
-      try { localStorage.setItem("lkw_theme", light ? "light" : "dark"); } catch (e) {}
+      try { localStorage.setItem("lkw_theme", white ? "light" : "blue"); } catch (e) {}
       sync();
     });
     sync();

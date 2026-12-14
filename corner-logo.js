@@ -153,8 +153,25 @@
       });
     }
 
+    // clicking the logo sends it off in another direction in another colour
+    // (the header's glow follows along, see theme.js)
+    var clickColors = ["logolila", "logoorange", "logoblau", "logorot", "logogruen"];
+    var preloaded = [];
+    window.addEventListener("load", function () {
+      clickColors.forEach(function (name) {
+        var img = new Image();
+        img.src = "/images/" + name + ".webp";
+        preloaded.push(img);
+      });
+    });
+    el.draggable = false;
     el.addEventListener("click", function () {
-      departTo("/");
+      if (!stopFn) return;
+      stopFn.redirect();
+      var current = el.getAttribute("src") || "";
+      var others = clickColors.filter(function (name) { return current.indexOf(name) === -1; });
+      el.src = "/images/" + others[Math.floor(Math.random() * others.length)] + ".webp";
+      if (window.lkwGlowFromLogo) window.lkwGlowFromLogo();
     });
 
     // exposed so pages that rebuild their own links dynamically (the work

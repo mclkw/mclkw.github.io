@@ -34,7 +34,17 @@
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
-    return function stop() { stopped = true; };
+    function stop() { stopped = true; }
+    // sends the logo off at a random angle into a different quadrant than
+    // the one it's heading for, so the turn is always clearly visible
+    stop.redirect = function () {
+      var turns = [[-1, 1], [1, -1], [-1, -1]];
+      var turn = turns[Math.floor(Math.random() * turns.length)];
+      var ang = (20 + Math.random() * 40) * (Math.PI / 180);
+      vx = Math.cos(ang) * (vx < 0 ? -1 : 1) * turn[0];
+      vy = Math.sin(ang) * (vy < 0 ? -1 : 1) * turn[1];
+    };
+    return stop;
   }
 
   window.startBounce = startBounce;

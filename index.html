@@ -87,43 +87,43 @@
 <script src="/theme.js"></script>
 <style>
   /* --- slot-machine colours (front page only), on top of the shared
-     dark/light theme in /styles/theme.css. --glow is set from slots.js to
+     blue/white theme in /styles/theme.css. --glow is set from slots.js to
      match the logo's current colour. */
   :root {
-    --reel-bg: #121216;
-    --reel-shade: 0, 0, 0;
-    --reel-fg: #f2f2f2;
+    --reel-bg: #0836a3;
+    --reel-shade: 5, 26, 92;
+    --reel-fg: #f3f8ff;
     --glow: #b15cff;
     /* workspace chrome */
-    --line: rgba(255,255,255,0.14);
-    --dim: rgba(255,255,255,0.5);
-    --mid: rgba(255,255,255,0.75);
-    --bar-bg: rgba(10,10,12,0.75);
+    --line: rgba(214,234,255,0.45);
+    --dim: rgba(230,242,255,0.75);
+    --mid: rgba(240,247,255,0.9);
+    --bar-bg: rgba(8,54,163,0.85);
     /* text tags inside the reels */
-    --tag-dim: rgba(255,255,255,0.4);
-    --tag: rgba(255,255,255,0.55);
-    --tag-strong: rgba(255,255,255,0.85);
-    --tag-shadow: rgba(0,0,0,0.9);
+    --tag-dim: rgba(230,242,255,0.55);
+    --tag: rgba(230,242,255,0.75);
+    --tag-strong: rgba(255,255,255,0.95);
+    --tag-shadow: rgba(5,26,92,0.9);
     /* the chrome cabinet's body + the dark edge along its chrome lines */
-    --cabinet-top: #202026;
-    --cabinet-bottom: #0e0e11;
-    --chrome-edge: #050506;
+    --cabinet-top: #2a63e8;
+    --cabinet-bottom: #0836a3;
+    --chrome-edge: #061f66;
   }
   :root[data-theme="light"] {
-    --reel-bg: #f4f4f6;
-    --reel-shade: 150, 152, 160;
-    --reel-fg: #15161a;
-    --line: rgba(0,0,0,0.16);
-    --dim: rgba(0,0,0,0.5);
-    --mid: rgba(0,0,0,0.72);
-    --bar-bg: rgba(230,230,233,0.8);
-    --tag-dim: rgba(0,0,0,0.4);
-    --tag: rgba(0,0,0,0.55);
-    --tag-strong: rgba(0,0,0,0.85);
+    --reel-bg: #ffffff;
+    --reel-shade: 214, 232, 250;
+    --reel-fg: #0b49d6;
+    --line: rgba(11,73,214,0.35);
+    --dim: #0b49d6;
+    --mid: #0b49d6;
+    --bar-bg: rgba(255,255,255,0.9);
+    --tag-dim: #0b49d6;
+    --tag: #0b49d6;
+    --tag-strong: #0b49d6;
     --tag-shadow: rgba(255,255,255,0.9);
-    --cabinet-top: #cfd0d5;
-    --cabinet-bottom: #a9abb2;
-    --chrome-edge: #45474d;
+    --cabinet-top: #ffffff;
+    --cabinet-bottom: #f3f8fe;
+    --chrome-edge: #3a5fb0;
   }
   html, body {
     height: 100%;
@@ -167,12 +167,14 @@
     border: 1px solid var(--line);
     border-radius: 4px;
     background-image:
+      var(--mat),
       linear-gradient(var(--grid-major) 1px, transparent 1px),
       linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
       linear-gradient(var(--grid-minor) 1px, transparent 1px),
       linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
-    background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+    background-size: auto, 120px 120px, 120px 120px, 24px 24px, 24px 24px;
     background-position: -1px -1px;
+    background-repeat: no-repeat, repeat, repeat, repeat, repeat;
     pointer-events: none;
   }
   .ws-bar {
