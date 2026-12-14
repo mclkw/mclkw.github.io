@@ -130,7 +130,6 @@
     margin: 0;
     overflow: hidden;
     background: var(--bg);
-    background-image: var(--texture);
     color: var(--fg);
   }
 
@@ -152,56 +151,21 @@
     padding: calc(3vmin + 28px) 4vmin 12vmin;
     box-sizing: border-box;
   }
-  /* --- workspace chrome, in the spirit of a realtime visual programming
-     tool: a thin-bordered panel with a title bar (path + live fps), a
-     faint working grid, and a footer of live readouts. purely
-     decorative - hidden from screen readers. */
+  /* --- the page's faint working grid, in the spirit of a realtime visual
+     programming tool. slots.js lines the reels' own grid up with it */
   .workspace {
     position: absolute;
-    top: 1.4vmin;
-    left: 1.8vmin;
-    right: 1.8vmin;
-    bottom: 1.4vmin;
+    inset: 0;
     z-index: 0;
-    border: 1px solid var(--line);
-    border-radius: 4px;
     background-image:
-      var(--mat),
       linear-gradient(var(--grid-major) 1px, transparent 1px),
       linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
       linear-gradient(var(--grid-minor) 1px, transparent 1px),
       linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
-    background-size: auto, 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+    background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
     background-position: -1px -1px;
-    background-repeat: no-repeat, repeat, repeat, repeat, repeat;
     will-change: transform;
     pointer-events: none;
-  }
-  .ws-bar {
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 2em;
-    padding: 0 10px;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 12px;
-    color: var(--dim);
-    background: var(--bar-bg);
-    white-space: nowrap;
-  }
-  .ws-bar {
-    top: 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .ws-path {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    color: var(--mid);
   }
   /* reel tags as a path, like the other labels: /reel1/project/year */
   .reel-tag span::before,
@@ -294,14 +258,16 @@
     /* the working grid of the other pages (like a touchdesigner
        viewer), darker toward the top/bottom so the drum reads as round */
     background:
-      linear-gradient(to bottom, rgba(var(--reel-shade), 0.7), rgba(var(--reel-shade), 0) 30%, rgba(var(--reel-shade), 0) 70%, rgba(var(--reel-shade), 0.7)),
       linear-gradient(var(--grid-major) 1px, transparent 1px),
       linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
       linear-gradient(var(--grid-minor) 1px, transparent 1px),
       linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(var(--reel-shade), 0.7), rgba(var(--reel-shade), 0) 30%, rgba(var(--reel-shade), 0) 70%, rgba(var(--reel-shade), 0.7)),
       var(--reel-bg);
-    background-size: auto, 120px 120px, 120px 120px, 24px 24px, 24px 24px, auto;
-    background-position: 0 0, -1px -1px, -1px -1px, -1px -1px, -1px -1px, 0 0;
+    background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px, auto, auto;
+    /* --grid-x/y (slots.js) line the grid up with the page's own, so the
+       reels look like windows onto the same sheet */
+    background-position: var(--grid-x, -1px) var(--grid-y, -1px), var(--grid-x, -1px) var(--grid-y, -1px), var(--grid-x, -1px) var(--grid-y, -1px), var(--grid-x, -1px) var(--grid-y, -1px), 0 0, 0 0;
   }
   .reel-view {
     position: absolute;
@@ -721,11 +687,7 @@
 </head>
 <body data-page="">
 <main class="machine" id="machine">
-  <div class="workspace" aria-hidden="true">
-    <div class="ws-bar">
-      <span class="ws-path">/lkw/slots1</span>
-    </div>
-  </div>
+  <div class="workspace" aria-hidden="true"></div>
   <div class="slots" id="slots">
     <svg class="outlines" id="outlines" aria-hidden="true"></svg>
     <!-- chrome display plates in the cabinet, either side of the badge

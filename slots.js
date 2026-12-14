@@ -1024,6 +1024,7 @@
       render(reel);
     });
     shapeReels();
+    alignGrid();
   }
 
   // --- result reveal. once all three reels have stopped, the middle row
@@ -1267,6 +1268,16 @@
     reel.landDur = Math.max(220, EASE_SLOPE * (target - reel.angle) / speed * 1000);
     var k = Math.round(target / reel.step) % reel.n;
     pickFor(reel, (k + reel.n) % reel.n);
+  }
+
+  // the page's grid starts 1px outside the workspace's top left corner
+  function alignGrid() {
+    var page = document.querySelector(".workspace").getBoundingClientRect();
+    reels.forEach(function (reel) {
+      var r = reel.windowEl.getBoundingClientRect();
+      reel.windowEl.style.setProperty("--grid-x", page.left - 1 - r.left - reel.windowEl.clientLeft + "px");
+      reel.windowEl.style.setProperty("--grid-y", page.top - 1 - r.top - reel.windowEl.clientTop + "px");
+    });
   }
 
   function ensureLoop() {

@@ -1,10 +1,10 @@
-/* shared site theme: two modes of the same cutting mat. white
-   (data-theme="light", the default, set by /theme.js) is plain white with a
-   light blue grid and blue text; blue is a blue mat with pale printed lines. switched by the asterisk at the
-   top left of the header and remembered per visitor (see /theme.js). also
-   the shared header: menu, asterisk and sound toggle. --glow is set per
-   page: by the slot machine on the front page, from the bouncing logo's
-   colour elsewhere. */
+/* shared site theme: two flat modes in one cobalt blue. white
+   (data-theme="light", the default, set by /theme.js) has blue text and a
+   very faint blue grid; blue is the same thing inverted. switched by the
+   asterisk at the top left of the header and remembered per visitor. also
+   the shared header: the menu as a path, asterisk and sound toggle. --glow
+   is set by the slot machine on the front page, and from the bouncing
+   logo's colour elsewhere. */
 :root {
   --bg: #0b49d6;
   --fg: #ffffff;
@@ -16,16 +16,14 @@
   /* small floating controls (e.g. the project pages' carousel arrows) */
   --panel-bg: rgba(8,54,163,0.9);
   --panel-hover: #0836a3;
-  /* a fine grain over the flat mat blue */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --texture: var(--grain), linear-gradient(#0b49d6, #0b49d6);
-  /* the mat's printed grid, and its angle lines (drawn to the 120px grid) */
-  --grid-major: rgba(214,234,255,0.3);
-  --grid-minor: rgba(214,234,255,0.13);
-  --mat: url("/styles/mat.svg");
+  /* the faint working grid: a line every 24px, a stronger one every 120px */
+  --grid-major: rgba(214,234,255,0.15);
+  --grid-minor: rgba(214,234,255,0.06);
+  /* the work page's prints (.print): strength, and how the blue is mixed in */
+  --print: 0.34;
+  --print-blend: color;
   /* what the work list's tag colours are mixed with to stay readable */
   --tag-mix: #ffffff;
-  --chrome-line: linear-gradient(90deg, #5c5e65 0%, #f4f4f6 12%, #8e9198 26%, #ffffff 41%, #4a4c52 55%, #d7d9de 70%, #7d8087 84%, #f2f2f4 100%);
   /* thin interface rule (header, project text bar) */
   --ui-line: rgba(214,234,255,0.5);
 }
@@ -38,27 +36,23 @@
   --thumb: #0b49d6;
   --panel-bg: rgba(255,255,255,0.92);
   --panel-hover: #e6f1fd;
-  --texture: linear-gradient(#ffffff, #ffffff);
-  --grid-major: rgba(90,160,230,0.38);
-  --grid-minor: rgba(90,160,230,0.16);
-  --mat: url("/styles/mat-white.svg");
+  --grid-major: rgba(11,73,214,0.11);
+  --grid-minor: rgba(11,73,214,0.045);
+  --print: 0.3;
+  --print-blend: screen;
   --tag-mix: #062a80;
   --ui-line: rgba(11,73,214,0.4);
 }
 html, body {
   background: var(--bg);
-  background-image: var(--texture);
   /* one typeface everywhere: arial (and arial black for emphasis) */
   font-family: Arial, Helvetica, sans-serif;
   color: var(--page-fg);
 }
 
-/* every page lies on the mat; the front page has it on its .workspace panel
-   instead (see index.html). it's drawn once on a layer of its own behind the
-   page (not as a fixed body background, which safari redraws on every frame
-   while the logo moves). .td-surface is for elements that cover the page
-   background and should carry the same grid (e.g. the work page's
-   description panel) */
+/* the grid behind every page; the front page has it on its .workspace panel
+   instead (see index.html). it's drawn once on a layer of its own, so safari
+   doesn't redraw it on every frame while the logo moves */
 body:not(:has(.workspace)) {
   background: none;
 }
@@ -69,23 +63,37 @@ body:not(:has(.workspace))::before {
   z-index: -1;
   pointer-events: none;
   will-change: transform;
-}
-body:not(:has(.workspace))::before,
-.td-surface {
-  background-color: var(--bg);
   background-image:
-    var(--mat),
     linear-gradient(var(--grid-major) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
     linear-gradient(var(--grid-minor) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px),
-    var(--texture);
-  background-size: auto, 120px 120px, 120px 120px, 24px 24px, 24px 24px, auto, auto;
-  background-position: -1px -1px, -1px -1px, -1px -1px, -1px -1px, -1px -1px, 0 0, 0 0;
-  background-repeat: no-repeat, repeat, repeat, repeat, repeat, repeat, repeat;
+    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: -1px -1px;
 }
-.td-surface {
-  background-attachment: fixed;
+/* work page: a full-page blue print of the project whose title is hovered, or
+   reached while scrolling on touch screens (see /prints.js). the grid gives
+   way while one is showing */
+body[data-page="work"]::before {
+  transition: opacity 0.35s ease;
+}
+body[data-page="work"].printing::before {
+  opacity: 0;
+}
+.print {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity;
+  transition: opacity 0.35s ease;
+  background-size: cover;
+  background-position: center;
+  background-blend-mode: var(--print-blend), normal;
+}
+.print.on {
+  opacity: var(--print);
 }
 
 /* header: thin grey interface line at the bottom; menu text and icons plain grey, turning
@@ -95,7 +103,6 @@ body:not(:has(.workspace))::before,
    clicked links */
 .site-header {
   background: var(--bg);
-  background-image: var(--texture);
   border-bottom: 1px solid var(--ui-line);
   border-image: none;
   box-shadow: none;
@@ -258,10 +265,15 @@ html .project-bottom {
   color: var(--page-fg);
 }
 
-/* scrollbar fillers (work list, about, project texts) as polished chrome
-   bars, like the front page's frame: across their width a cylinder's
-   reflections - dark rim, bright band, dark valley, white shine - with a
-   fine dark edge. same in both themes */
+/* scrollbars (work list, about, project texts): a polished chrome handle,
+   like the front page's frame, on a thin line. across its width a cylinder's
+   reflections - dark rim, bright band, dark valley, white shine - with a fine
+   dark edge. same in both themes */
+html .worklist-track,
+html .about-scroll-track,
+html .project-desc-track {
+  background: linear-gradient(var(--ui-line), var(--ui-line)) center / 1px 100% no-repeat;
+}
 html .worklist-thumb,
 html .about-scroll-thumb,
 html .project-desc-thumb {
@@ -274,17 +286,16 @@ html .project-desc-thumb {
 }
 
 /* path fields: the work list's tags and the project pages' media line sit
-   in the same quiet field as the front page's reel path bars - a slightly
-   darker inset, a thin line, small corners (fonts and colours unchanged).
+   in the same quiet field as the front page's reel path bars - a thin
+   line, small corners (fonts and colours unchanged).
    the media line spans its column like a path bar; the extra sentence
    under it on some pages (.project-desc-note) stays plain text */
 html .worklist .tag-path,
 html .about-education .edu-date,
 html .project-desc-meta:not(.project-desc-note) {
-  border: 1px solid var(--track);
+  border: 1px solid var(--ui-line);
   border-radius: 3px;
-  background: color-mix(in srgb, var(--bg) 72%, transparent);
-  box-shadow: inset 0 1px 2px rgba(0,0,0,0.3);
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
 }
 html .worklist .tag-path {
   display: inline-block;
@@ -311,3 +322,64 @@ html .about-education .edu-date::before {
 :root[data-theme="light"] .project-desc-toggle {
   color: var(--page-fg);
 }
+
+/* the menu as a path, in the same box as the tags and dates:
+   /home/work/about/e-mail/(instagram)/(sound) */
+html .site-header .menu {
+  gap: 0;
+  box-sizing: border-box;
+  height: calc(1.5 * var(--menu-size));
+  padding: 0 0.5em;
+  border: 1px solid var(--ui-line);
+  border-radius: 3px;
+  font-size: var(--menu-size);
+  --menu-size: clamp(0.85rem, 1.3vw, 1.1rem);
+}
+html .site-header .menu a,
+html .site-header .menu .sound-ctl {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 0.12em;
+  font-size: inherit;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transform: none;
+}
+html .site-header .menu a::before,
+html .site-header .menu .sound-ctl::before {
+  content: "/";
+  display: inline-block;   /* keeps the hover underline off the slash */
+  margin-right: 0.1em;
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 400;
+  color: var(--menu-fg);
+}
+html .site-header .menu a.active::before { color: inherit; }
+/* hovered + current page: bold by thickening the same letters, not by
+   switching to a bold font, whose wider letters would move everything */
+html .site-header .menu a[data-page]:hover,
+html .site-header .menu a[data-page].touch-hover,
+html .site-header .menu a[data-page].active {
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 400;
+  -webkit-text-stroke: 0.065em currentColor;
+}
+html .site-header .menu a[data-page]::before { -webkit-text-stroke: 0; }
+html .site-header .menu a.touch-hover,
+html .site-header .menu a:hover { transform: none; }
+html .site-header .menu .ig-link::before,
+html .site-header .menu .sound-ctl::before { margin-right: 0.22em; }
+html .site-header .menu .ig-link svg { width: 1em; height: 1em; }
+html .site-header .menu .sound-ctl { gap: 0; }
+html .site-header .menu .sound-toggle { height: 100%; font-size: inherit; }
+html .site-header .menu .sound-toggle svg { width: 1.1em; height: 1.1em; }
+html .site-header .menu .sound-ctl:hover .volume,
+html .site-header .menu .sound-ctl:focus-within .volume { margin: 0 0.5em 0 0.2em; }
+/* easier to tap: the icons react a little beyond what is drawn */
+html .site-header .menu .ig-link,
+html .site-header .menu .sound-toggle { position: relative; }
+html .site-header .menu .ig-link::after,
+html .site-header .menu .sound-toggle::after { content: ""; position: absolute; inset: -10px -6px -10px -2px; }
+html .site-header .menu .sound-toggle::after { right: -14px; }
