@@ -146,6 +146,7 @@ html .project-bottom {
   align-self: stretch;
   margin: -1.4vmin auto -1.4vmin -2.5vmin;
   width: calc(2.5vmin + 46px);
+  min-height: calc(21px + 2.8vmin);
   padding: 0;
   border: 0;
   background: none;
@@ -160,11 +161,11 @@ html .project-bottom {
   top: 50%;
   font-family: 'Arial Black', Arial, sans-serif;
   font-weight: 900;
-  font-size: 58px;
+  font-size: clamp(62px, 6.4vw, 92px);
   line-height: 1;
   /* an asterisk sits high in its line: shift it down to the middle */
-  transform: translateY(-29%);
-  transform-origin: 50% 29%;
+  transform: translateY(-34%);
+  transform-origin: 50% 34%;
   transition: scale 0.2s ease;
 }
 .theme-toggle:hover::after {
